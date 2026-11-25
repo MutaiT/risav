@@ -1,0 +1,3 @@
+/* Our styles, loaded after Bootstrap */
+.card { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); border-radius: .75rem; }
+code { word-break: break-all; }

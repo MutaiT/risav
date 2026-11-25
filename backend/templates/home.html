@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}No more no-shows{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+            <h1 class="display-5 fw-bold">Clients pay a deposit to book. No more no-shows.</h1>
+            <p class="lead text-secondary mt-3">Share one booking link. Clients pick a time and pay the deposit by M-Pesa
+                straight to your Paybill or Till. If they cancel early, the deposit becomes credit for next time.</p>
+            <div class="d-flex gap-2 mt-4">
+                <a href="{% url 'signup' %}" class="btn btn-success btn-lg px-4">Start free</a>
+                <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-4">Log in</a>
+            </div>
+            <p class="small text-secondary mt-3">Free up to 15 bookings a month. No card needed.</p>
+        </div>
+        <div class="col-lg-6">
+            <div class="row g-3">
+                <div class="col-sm-6"><div class="card p-3 h-100"><i class="bi bi-phone fs-3 text-success"></i><h2 class="h6 mt-2">M-Pesa prompt</h2><p class="small text-secondary mb-0">The deposit request pops up on the client's phone.</p></div></div>
+                <div class="col-sm-6"><div class="card p-3 h-100"><i class="bi bi-bank fs-3 text-success"></i><h2 class="h6 mt-2">Paid to you directly</h2><p class="small text-secondary mb-0">Money goes to your own Paybill or Till, not to us.</p></div></div>
+                <div class="col-sm-6"><div class="card p-3 h-100"><i class="bi bi-arrow-repeat fs-3 text-success"></i><h2 class="h6 mt-2">Deposit becomes credit</h2><p class="small text-secondary mb-0">Early cancellations keep the money with you as credit.</p></div></div>
+                <div class="col-sm-6"><div class="card p-3 h-100"><i class="bi bi-graph-up fs-3 text-success"></i><h2 class="h6 mt-2">Money saved report</h2><p class="small text-secondary mb-0">See what deposits protected you from each month.</p></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

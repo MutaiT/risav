@@ -1,0 +1,104 @@
+# BookPesa (working name): handoff notes
+
+Solo eMobilis incubation project. **Deadline: 3 days, 2026-11-25 to 2026-11-27.** The demo is at the end of 2026-11-27. (The original 2-week plan was cut on day 1.)
+
+The app is a multi-tenant booking SaaS for appointment businesses such as braiders, lash, nail and makeup artists, and photographers. A customer books a slot through the business's public link. They then pay a deposit by M-Pesa STK Push, and the money goes straight to the business's own Paybill or Till. The platform never holds money. When a customer cancels early, their deposit becomes credit for a later booking.
+
+Full spec: https://claude.ai/artifact/8LL1ZZpXwrZzBFW93fLMZi
+
+## Required stack (assessed by the course, do not swap)
+- **Backend:** Django 6.1 with Django REST Framework.
+- **Database:** SQLite.
+- **Frontend:** React 19 on Vite, using the `bootstrap` and `bootstrap-icons` npm packages. Use plain Bootstrap classes, not react-bootstrap.
+- **Pages:** Django templates with Bootstrap for the landing, signup and login pages.
+- **Payments:** Safaricom Daraja (STK Push, STK Query, C2B).
+- **Auth:** Django's built-in session auth. Do not use Clerk or JWT.
+- **Python setup:** a venv and `requirements.txt`, not uv or poetry.
+
+## Coding style: match the user's coursework
+- Function-based views, with `@api_view` and `@permission_classes` for the API and `@login_required` for templates.
+- ModelSerializer.
+- ModelForms with Bootstrap classes set in `widgets`.
+- The Django messages framework.
+- `@admin.register` with `list_display`, `list_filter` and `search_fields`.
+- Short, plain comments that explain *why*. The code should stay readable for a student.
+
+## Run
+```bash
+cd backend && . venv/bin/activate
+python manage.py runserver        # http://127.0.0.1:8000
+python manage.py test             # 34 tests, all passing
+python manage.py seed_demo        # demo login: demo / demo-pass-2026
+```
+Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the template.
+
+## Done (day 1)
+- **Settings (`config/settings.py`):**
+  - Secrets come from `.env`.
+  - `TIME_ZONE='Africa/Nairobi'`.
+  - `AUTH_USER_MODEL='accounts.User'`.
+  - SQLite uses `transaction_mode: IMMEDIATE` and WAL.
+  - DRF defaults to SessionAuthentication and IsAuthenticated.
+  - `BOOKING_HOLD_MINUTES=10`.
+  - The `SITE_NAME` setting holds the product name and is exposed to templates by a context processor.
+- **Apps and models:**
+  - `accounts`: User(AbstractUser) with `business` FK, `role` (owner/staff) and `phone`. Also the signup form and view, which creates the Business, its DepositPolicy and the owner as the first StaffMember in one transaction, plus a temporary template dashboard.
+  - `tenants`: Business (with a `slug` for the public link), DepositPolicy (`deposit_for(price)`, `as_snapshot()`) and DarajaCredential. The DarajaCredential fields are **not encrypted yet**; Fernet encryption is a TODO for day 13.
+  - `catalog`: Service (`duration_min`, `price`, `deposit_override`, `buffer_min`, `deposit_amount()`).
+  - `scheduling`: StaffMember (M2M to services) and WorkingHours (weekday, start/end).
+  - `bookings`:
+    - Customer, unique per business and phone.
+    - Booking, with these fields: start, end, `blocked_until` (end plus the service buffer), status, source, prices, `credit_applied`, `policy_snapshot`, `hold_expires_at` and `public_ref` (a random value for public URLs). The `code` property formats it as `BK-0042`.
+    - CreditNote.
+    - `phone.py` with `normalize_phone()` (output is 2547XXXXXXXX or 2541XXXXXXXX) and `can_receive_stk()` (flags Airtel and Telkom numbers).
+  - `payments`: Payment, with `checkout_request_id`, a random `callback_token`, `mpesa_receipt` (unique, for idempotency) and `raw_callback`.
+- **Double-booking protection:**
+  - `Booking.objects.active()` treats a pending hold whose time has passed as free.
+  - `Booking.objects.overlapping(staff, start, blocked_until)` finds clashes.
+  - A partial UniqueConstraint on (staff, start) covers active statuses.
+- **Templates:** `templates/base.html`, `home.html` and `registration/login.html` (Django's LoginView), plus `accounts/signup.html` and `accounts/dashboard.html`.
+- **Admin:** every model is registered. The Django admin serves as the platform-admin panel.
+- **Tests:** phone formats, overlap including the buffer, hold expiry, the DB constraint, signup and the login redirect.
+
+## API so far (day 1 afternoon)
+- **Owner API** (session login, `accounts/permissions.py` `IsBusinessOwner`: staff role read-only, platform admins 403):
+  - `/api/services/`, `/api/services/<pk>/` (GET, POST / GET, PATCH, DELETE)
+  - `/api/staff/`, `/api/staff/<pk>/`, `/api/staff/<pk>/hours/`, `/api/hours/<pk>/`
+  - DELETE on a service or staff member that has bookings sets `is_active=False` instead (bookings PROTECT them).
+- **Slots:** `scheduling/slots.py` `free_starts(staff, service, day)`, a 30-minute grid. The appointment must end by closing; the buffer may run past it.
+- **Public API** (AllowAny, `bookings/views.py`):
+  - `GET /api/public/<slug>/` returns the active services (with deposit), staff and cancellation policy.
+  - `GET /api/public/<slug>/slots/?service=&date=[&staff=]` returns `{start, time, staff}` entries. Without `staff` ("anyone"), each time goes to the first free staff member by name.
+- `tenants/test_helpers.py` `make_business(slug, role)` for tests.
+
+## Rules that must hold
+- **Tenant isolation:** owner views get the business from `request.user.business` and never from the URL or request body. Use `get_object_or_404(Model, pk=pk, business=request.user.business)`. Every owner endpoint needs a test that business B gets a 404 on business A's objects.
+- **Atomic booking creation:** inside `transaction.atomic()`, mark this staff member's lapsed `pending_payment` holds as `expired`, run `overlapping()`, return 409 on a clash, then create the booking. This works because of IMMEDIATE mode.
+- **Daraja callbacks are unsigned. Before marking a booking paid:**
+  - look up the payment by `callback_token` from the URL
+  - match `CheckoutRequestID` and the amount
+  - confirm the result with STK Query
+  - stay idempotent (a duplicate callback or receipt is a no-op)
+  - always return 200 to Safaricom
+- **Money is whole KES in PositiveIntegerFields.**
+- **Policy snapshots:** save `policy_snapshot` on every booking. Cancel, no-show and credit decisions use the snapshot, not the current policy.
+
+## Remaining plan (3 days, backend first so the money flow is never at risk)
+- [x] **Day 1 (25th), afternoon: backend core.** Done, see "API so far" below.
+- [ ] **Day 2 (26th): money flow, then React booking page.**
+  - `payments/daraja.py` `DarajaClient` (built on `requests`): token cached 55 min, `stk_push`, `stk_query`. Sandbox shortcode 174379.
+  - `POST /api/public/<slug>/bookings/` creates the hold and sends the STK Push. `GET /api/public/bookings/<public_ref>/status/`.
+  - Callback at `/api/payments/callback/<token>/` via a cloudflared/ngrok tunnel; follows the callback rules above.
+  - Owner booking actions: complete, no-show, cancel (credit or forfeit from the snapshot), "Mark paid".
+  - `frontend/` with Vite + React: Vite `server.proxy` forwards `/api` and `/admin` to :8000; send the `csrftoken` cookie as `X-CSRFToken`; react-router `/b/:slug`, `/dashboard`. Keep it simple; the course hasn't covered React↔Django yet.
+  - Public booking page: service → staff → date and slot → details → pay (STK Push, poll status every 3 s, retry, Paybill fallback text using the booking code).
+- [ ] **Day 3 (27th): dashboard and demo.**
+  - React dashboard: today's bookings with actions. Services/staff/hours are managed in the Django admin if time runs out.
+  - Apply CreditNote at checkout if time allows.
+  - Seed data, README, demo script, a rehearsal over the tunnel on the laptop.
+
+**Cut until after the demo:** `expire_holds` command (lapsed holds already count as free), Fernet encryption of DarajaCredential, money-saved report, walk-in entry, add-ons, time off, C2B auto-matching, SMS reminders, reschedules, CSV export, throttling, live deployment.
+
+## Open items
+- No git repo yet. Run `git init` and make a first commit; the `.gitignore` already exists.
+- **Urgent (needed by the morning of the 26th):** the user needs Daraja sandbox keys from developer.safaricom.co.ke, to go in `.env`, and a tunnel tool (cloudflared or ngrok) installed.
