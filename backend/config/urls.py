@@ -10,6 +10,7 @@ urlpatterns = [
     path('api/', include('catalog.urls')),
     path('api/', include('scheduling.urls')),
     path('api/', include('bookings.urls')),
+    path('api/', include('payments.urls')),
     # Django template pages: landing, signup, login
     path('', include('accounts.urls')),
 ]

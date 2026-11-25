@@ -46,6 +46,10 @@ class BookingQuerySet(models.QuerySet):
         now = now or timezone.now()
         return self.filter(Q(status='confirmed') | Q(status='pending_payment', hold_expires_at__gt=now))
 
+    def lapsed_holds(self, now=None):
+        """Pending bookings whose payment hold has run out."""
+        return self.filter(status='pending_payment', hold_expires_at__lte=now or timezone.now())
+
     def overlapping(self, staff, start, blocked_until):
         return self.active().filter(staff=staff, start__lt=blocked_until, blocked_until__gt=start)
 

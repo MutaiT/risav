@@ -27,7 +27,7 @@ Full spec: https://claude.ai/artifact/8LL1ZZpXwrZzBFW93fLMZi
 ```bash
 cd backend && . venv/bin/activate
 python manage.py runserver        # http://127.0.0.1:8000
-python manage.py test             # 34 tests, all passing
+python manage.py test             # 55 tests, all passing
 python manage.py seed_demo        # demo login: demo / demo-pass-2026
 ```
 Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the template.
@@ -70,6 +70,12 @@ Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the
   - `GET /api/public/<slug>/` returns the active services (with deposit), staff and cancellation policy.
   - `GET /api/public/<slug>/slots/?service=&date=[&staff=]` returns `{start, time, staff}` entries. Without `staff` ("anyone"), each time goes to the first free staff member by name.
 - `tenants/test_helpers.py` `make_business(slug, role)` for tests.
+- **Money flow (built on the 25th, ahead of plan; tested with mocks, not yet against the real sandbox):**
+  - `payments/daraja.py` `DarajaClient`: `get_token` (cached 55 min), `stk_push`, `stk_query` (returns None while still processing). `DarajaError` messages are safe to show.
+  - `payments/services.py`: `send_stk_push` (never raises; saves a failed Payment instead), `mark_paid` (idempotent), `mark_failed`, `confirm_booking` (paid after the slot was taken → CreditNote), `check_with_daraja` (STK Query fallback).
+  - `POST /api/public/<slug>/bookings/`, `GET /api/public/bookings/<ref>/status/` (runs STK Query when the callback is >20 s late, at most every 10 s), `POST /api/public/bookings/<ref>/retry/` (optional new `phone`; 409 within 30 s of the last prompt).
+  - `POST /api/payments/callback/<token>/`.
+  - Airtel/Telkom numbers are not blocked: the booking is held with no STK Push, and the response's `paybill` block tells the customer to pay by Paybill with the booking code.
 
 ## Rules that must hold
 - **Tenant isolation:** owner views get the business from `request.user.business` and never from the URL or request body. Use `get_object_or_404(Model, pk=pk, business=request.user.business)`. Every owner endpoint needs a test that business B gets a 404 on business A's objects.
@@ -86,10 +92,11 @@ Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the
 ## Remaining plan (3 days, backend first so the money flow is never at risk)
 - [x] **Day 1 (25th), afternoon: backend core.** Done, see "API so far" below.
 - [ ] **Day 2 (26th): money flow, then React booking page.**
-  - `payments/daraja.py` `DarajaClient` (built on `requests`): token cached 55 min, `stk_push`, `stk_query`. Sandbox shortcode 174379.
-  - `POST /api/public/<slug>/bookings/` creates the hold and sends the STK Push. `GET /api/public/bookings/<public_ref>/status/`.
-  - Callback at `/api/payments/callback/<token>/` via a cloudflared/ngrok tunnel; follows the callback rules above.
-  - Owner booking actions: complete, no-show, cancel (credit or forfeit from the snapshot), "Mark paid".
+  - [x] Daraja client, booking creation, status, retry and callback (done on the 25th).
+  - [ ] Test against the real sandbox through a cloudflared/ngrok tunnel.
+  - [ ] Owner booking actions: complete, no-show, cancel (credit or forfeit from the snapshot), "Mark paid".
+  - [ ] For React: `GET /api/bookings/?date=` (owner list), `GET /api/me/`, a CSRF-cookie endpoint.
+  - [ ] Bottom-up explanation of the whole system for the user's presentation.
   - `frontend/` with Vite + React: Vite `server.proxy` forwards `/api` and `/admin` to :8000; send the `csrftoken` cookie as `X-CSRFToken`; react-router `/b/:slug`, `/dashboard`. Keep it simple; the course hasn't covered React↔Django yet.
   - Public booking page: service → staff → date and slot → details → pay (STK Push, poll status every 3 s, retry, Paybill fallback text using the booking code).
 - [ ] **Day 3 (27th): dashboard and demo.**

@@ -7,6 +7,8 @@ from catalog.models import Service
 from scheduling.models import StaffMember
 from tenants.models import Business
 
+from .phone import normalize_phone
+
 MAX_DAYS_AHEAD = 60
 
 
@@ -72,3 +74,20 @@ class SlotQuerySerializer(serializers.Serializer):
         if value > today + timedelta(days=MAX_DAYS_AHEAD):
             raise serializers.ValidationError(f'Bookings open {MAX_DAYS_AHEAD} days ahead.')
         return value
+
+
+class BookingRequestSerializer(serializers.Serializer):
+    """What the customer sends from the booking page."""
+
+    service = serializers.IntegerField()
+    staff = serializers.IntegerField()
+    start = serializers.DateTimeField()
+    name = serializers.CharField(max_length=100)
+    phone = serializers.CharField(max_length=20)
+    email = serializers.EmailField(required=False, allow_blank=True)
+
+    def validate_phone(self, value):
+        try:
+            return normalize_phone(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc))
