@@ -16,6 +16,9 @@ SITE_NAME = 'BookPesa'  # working name, change it here only
 SECRET_KEY = config('SECRET_KEY')
 DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
+# The React dev server (Vite) proxies to Django, so forms and API POSTs arrive with
+# the Vite address as their Origin. Django's CSRF check must trust it.
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='http://127.0.0.1:5173,http://localhost:5173', cast=Csv())
 
 INSTALLED_APPS = [
     'django.contrib.admin',

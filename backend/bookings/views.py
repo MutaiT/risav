@@ -227,19 +227,28 @@ def owner_booking_data(booking, message=''):
 @api_view(['GET'])
 @permission_classes([IsBusinessMember])
 def owner_bookings(request):
-    """Bookings for one day (?date=YYYY-MM-DD, default today), for the dashboard."""
+    """Bookings for one day (?date=YYYY-MM-DD, default today), for the dashboard.
+
+    Unpaid holds that ran out are hidden unless ?include_expired=1: the owner needs
+    them only when a customer paid by Paybill late and must be marked paid by hand.
+    """
     day = request.query_params.get('date')
     try:
         day = date.fromisoformat(day) if day else timezone.localdate()
     except ValueError:
         return Response({'date': ['Use the format YYYY-MM-DD.']}, status=status.HTTP_400_BAD_REQUEST)
 
+    business = request.user.business
+    # Holds are only marked expired when something touches them, so tidy up first.
+    Booking.objects.filter(business=business).lapsed_holds().update(status='expired')
+
     bookings = (
-        Booking.objects.filter(business=request.user.business, start__date=day)
-        .exclude(status='expired')  # unpaid holds that ran out are just noise
+        Booking.objects.filter(business=business, start__date=day)
         .select_related('customer', 'service', 'staff')
         .annotate(paid_total=Sum('payments__amount', filter=Q(payments__status='success')))
     )
+    if request.query_params.get('include_expired') != '1':
+        bookings = bookings.exclude(status='expired')
     return Response({'date': day, 'bookings': OwnerBookingSerializer(bookings, many=True).data})
 
 

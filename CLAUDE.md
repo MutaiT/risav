@@ -27,7 +27,7 @@ Full spec: https://claude.ai/artifact/8LL1ZZpXwrZzBFW93fLMZi
 ```bash
 cd backend && . venv/bin/activate
 python manage.py runserver        # http://127.0.0.1:8000
-python manage.py test             # 71 tests, all passing
+python manage.py test             # 72 tests, all passing
 python manage.py seed_demo        # demo login: demo / demo-pass-2026
 
 cd frontend && npm install && npm run dev   # http://127.0.0.1:5173/b/demo-braids-studio
@@ -101,21 +101,28 @@ Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the
 
 ## Remaining plan (3 days, backend first so the money flow is never at risk)
 - [x] **Day 1 (25th), afternoon: backend core.** Done, see "API so far" below.
-- [ ] **Day 2 (26th): money flow, then React booking page.**
+- [x] **Day 2 (26th): money flow, then React booking page.**
   - [x] Daraja client, booking creation, status, retry and callback (done on the 25th).
   - [x] Real sandbox test (26th, no tunnel yet, `PUBLIC_BASE_URL=https://example.com` for the run): STK Push accepted, the status poll's STK Query works, retry works. Found and fixed: Safaricom sends "still processing" as `ResultCode 4999`.
-  - [ ] Successful payment + callback: needs `cloudflared` (user installing) and a real phone entering a PIN.
+  - [x] Real successful payment (26th, 12:32): BK-0024, KES 1 "Test booking" service, user's phone, receipt UKQ9A3QJD8. The status poll's STK Query confirmed first, the callback came through the tunnel 1 s later and only added the receipt.
+  - Tunnel: `cloudflared tunnel --url http://127.0.0.1:8000` (quick mode, no account). The address changes on every start: copy it into `PUBLIC_BASE_URL` in `.env` and restart Django. `.trycloudflare.com` is already in `ALLOWED_HOSTS`.
   - [x] Owner booking actions and the React helper endpoints (done on the 25th; see "API so far").
   - [x] Bottom-up explanation for the presentation: https://claude.ai/artifact/Fm6hXL95X98gUAYgxTbhrQ (update it when React lands).
   - [x] `frontend/` (same package versions as the user's hospital-frontend). No react-router: `App.jsx` matches `window.location.pathname` (`/b/<slug>`), add `/dashboard` the same way. `src/api.js` (`apiGet`, `apiPost` with `X-CSRFToken`), `src/format.js`.
   - [x] Public booking page (`components/BookingPage.jsx` and its step components): service → staff (skipped when only one person does it) → day chips + time grid → details → `PaymentStatus` (polls every 3 s, countdown, retry, Paybill fallback, confirmed screen). Checked headlessly at phone width with Playwright; no console errors.
 - [ ] **Day 3 (27th): dashboard and demo.**
-  - React dashboard: today's bookings with actions. Services/staff/hours are managed in the Django admin if time runs out.
+  - [x] React dashboard (built on the 26th): `/dashboard` → `components/Dashboard.jsx` (Sidebar, TopBar, StatCard, BookingTable, ActionModal; hospital-project layout). Logged out → `/login/` (Django) → back to `/dashboard/`. Day navigation, refresh every 15 s, Done / No-show / Cancel (modal: customer or business) / Mark paid (modal: Paybill receipt or cash), "Show expired holds" switch.
+  - `GET /api/bookings/` now marks lapsed holds `expired` first and hides them unless `?include_expired=1`.
+  - `CSRF_TRUSTED_ORIGINS` (settings, from `.env`, defaults to the Vite addresses): without it Django rejected the login form and API POSTs coming through the Vite proxy.
+  - [x] Services & hours page (`/dashboard/setup` → `SetupView.jsx`, `ServiceForm`, `ServiceTable`, `StaffCard`): add/edit/hide services, add staff, tick services per person, add/remove hours, one-click "Monday to Saturday, 08:00 to 18:00", a warning box listing what stops customers booking. Staff role sees it read-only. Tested with a fresh signup → service → hours → the public page offers times. `Dashboard.jsx` is now the layout (login check + sidebar); `BookingsView.jsx` holds the bookings page.
+  - Vite runs with `strictPort` on 5173 (CSRF trusts only that address). Stop the user's hospital project servers first if they're running: they use 8000 and 5173 too.
+  - Known small gaps: no UI to rename a staff member (the signup owner is named after the username) or to edit the deposit policy (defaults to KES 500 fixed, 24 h, forfeit).
   - Apply CreditNote at checkout if time allows.
   - Seed data, README, demo script, a rehearsal over the tunnel on the laptop.
 
 **Cut until after the demo:** `expire_holds` command (lapsed holds already count as free), Fernet encryption of DarajaCredential, money-saved report, walk-in entry, add-ons, time off, C2B auto-matching, SMS reminders, reschedules, CSV export, throttling, live deployment.
 
 ## Open items
+- **Sandbox STK Push to a real phone takes real money** (confirmed 26 Nov: KES 1 left the user's M-Pesa, paid to test Paybill 174379, not refundable). In the demo, only pay from a real phone with a KES 1 service.
 - No git repo yet. Run `git init` and make a first commit; the `.gitignore` already exists.
 - **Urgent (needed by the morning of the 26th):** the user needs Daraja sandbox keys from developer.safaricom.co.ke, to go in `.env`, and a tunnel tool (cloudflared or ngrok) installed.

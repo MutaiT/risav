@@ -33,13 +33,26 @@ export function apiGet(url) {
     return request(url);
 }
 
-export function apiPost(url, body = {}) {
+// POST, PATCH and DELETE change data, so they carry the CSRF token
+function send(method, url, body) {
     return request(url, {
-        method: 'POST',
+        method,
         headers: {
             'Content-Type': 'application/json',
             'X-CSRFToken': getCookie('csrftoken'),
         },
-        body: JSON.stringify(body),
+        body: body === undefined ? undefined : JSON.stringify(body),
     });
+}
+
+export function apiPost(url, body = {}) {
+    return send('POST', url, body);
+}
+
+export function apiPatch(url, body) {
+    return send('PATCH', url, body);
+}
+
+export function apiDelete(url) {
+    return send('DELETE', url);
 }

@@ -177,6 +177,17 @@ class OwnerBookingTests(TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]['paid'], rows[0]['balance_due']), (500, 1000))
 
+    def test_lapsed_hold_is_expired_and_hidden_unless_asked(self):
+        hold = self.make(0, status='pending_payment', paid=False)
+        Booking.objects.filter(pk=hold.pk).update(hold_expires_at=timezone.now() - timedelta(minutes=1))
+        self.assertEqual(self.client.get('/api/bookings/').json()['bookings'], [])
+        hold.refresh_from_db()
+        self.assertEqual(hold.status, 'expired')
+        rows = self.client.get('/api/bookings/?include_expired=1').json()['bookings']
+        self.assertEqual([r['status'] for r in rows], ['expired'])
+        # A late Paybill payment can still be recorded
+        self.assertEqual(self.post(hold, 'mark-paid', {'method': 'cash'}).json()['booking']['status'], 'confirmed')
+
     def test_staff_role_can_run_bookings(self):
         staff_user = User.objects.create_user('amina', password='x-pass-2026', business=self.biz, role='staff')
         self.client.force_login(staff_user)

@@ -8,6 +8,10 @@ const django = 'http://127.0.0.1:8000'
 export default defineConfig({
   plugins: [react()],
   server: {
+    // Always 5173: Django trusts this address for CSRF (CSRF_TRUSTED_ORIGINS).
+    // If it's taken, stop with an error instead of quietly moving to 5174.
+    port: 5173,
+    strictPort: true,
     proxy: {
       '/api': django,
       '/admin': django,
