@@ -3,9 +3,16 @@ import { useState } from 'react';
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 // One staff member: which services they do, and their working hours.
-function StaffCard({ member, services, canEdit, onSetServices, onAddHours, onAddWeek, onDeleteHours }) {
+function StaffCard({ member, services, canEdit, onRename, onSetServices, onAddHours, onAddWeek, onDeleteHours }) {
 
     const [block, setBlock] = useState({ weekday: 0, start_time: '08:00', end_time: '18:00' });
+    const [newName, setNewName] = useState(null);   // null = not renaming
+
+    const handleRename = async (e) => {
+        e.preventDefault();
+        const ok = await onRename(newName.trim());
+        if (ok) setNewName(null);
+    };
 
     const toggleService = (serviceId) => {
         const ids = member.services.includes(serviceId)
@@ -28,10 +35,29 @@ function StaffCard({ member, services, canEdit, onSetServices, onAddHours, onAdd
         <div className="card dashboard-card h-100">
             <div className="card-body">
 
-                <h6 className="fw-bold mb-3">
-                    <i className="bi bi-person-circle me-2 text-brand"></i>
-                    {member.name}
-                </h6>
+                {/* The owner starts as their username, so let them put their real name */}
+                {newName === null ? (
+                    <h6 className="fw-bold mb-3 d-flex align-items-center">
+                        <i className="bi bi-person-circle me-2 text-brand"></i>
+                        {member.name}
+                        {canEdit && (
+                            <button type="button" className="btn btn-sm btn-link text-muted p-0 ms-2"
+                                    aria-label={`Rename ${member.name}`} onClick={() => setNewName(member.name)}>
+                                <i className="bi bi-pencil"></i>
+                            </button>
+                        )}
+                    </h6>
+                ) : (
+                    <form className="d-flex gap-2 mb-3" onSubmit={handleRename}>
+                        <label htmlFor={`rename-${member.id}`} className="visually-hidden">Name</label>
+                        <input id={`rename-${member.id}`} className="form-control form-control-sm" required autoFocus
+                               value={newName} onChange={(e) => setNewName(e.target.value)} />
+                        <button type="submit" className="btn btn-sm btn-brand">Save</button>
+                        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setNewName(null)}>
+                            Cancel
+                        </button>
+                    </form>
+                )}
 
                 {/* Services this person does */}
                 <p className="small text-muted mb-1">Does these services</p>

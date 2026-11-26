@@ -27,7 +27,7 @@ Full spec: https://claude.ai/artifact/8LL1ZZpXwrZzBFW93fLMZi
 ```bash
 cd backend && . venv/bin/activate
 python manage.py runserver        # http://127.0.0.1:8000
-python manage.py test             # 72 tests, all passing
+python manage.py test             # 77 tests, all passing
 python manage.py seed_demo        # demo login: demo / demo-pass-2026
 
 cd frontend && npm install && npm run dev   # http://127.0.0.1:5173/b/demo-braids-studio
@@ -65,6 +65,7 @@ Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the
 
 ## API so far (day 1 afternoon)
 - **Owner API** (session login, `accounts/permissions.py` `IsBusinessOwner`: staff role read-only, platform admins 403):
+  - `/api/policy/` (GET, PATCH): the business's deposit and cancellation rules; new bookings only, old ones keep their snapshot
   - `/api/services/`, `/api/services/<pk>/` (GET, POST / GET, PATCH, DELETE)
   - `/api/staff/`, `/api/staff/<pk>/`, `/api/staff/<pk>/hours/`, `/api/hours/<pk>/`
   - DELETE on a service or staff member that has bookings sets `is_active=False` instead (bookings PROTECT them).
@@ -116,7 +117,7 @@ Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the
   - `CSRF_TRUSTED_ORIGINS` (settings, from `.env`, defaults to the Vite addresses): without it Django rejected the login form and API POSTs coming through the Vite proxy.
   - [x] Services & hours page (`/dashboard/setup` → `SetupView.jsx`, `ServiceForm`, `ServiceTable`, `StaffCard`): add/edit/hide services, add staff, tick services per person, add/remove hours, one-click "Monday to Saturday, 08:00 to 18:00", a warning box listing what stops customers booking. Staff role sees it read-only. Tested with a fresh signup → service → hours → the public page offers times. `Dashboard.jsx` is now the layout (login check + sidebar); `BookingsView.jsx` holds the bookings page.
   - Vite runs with `strictPort` on 5173 (CSRF trusts only that address). Stop the user's hospital project servers first if they're running: they use 8000 and 5173 too.
-  - Known small gaps: no UI to rename a staff member (the signup owner is named after the username) or to edit the deposit policy (defaults to KES 500 fixed, 24 h, forfeit).
+  - Services & hours also has the "Deposit and cancellation" card (fixed or percent, free-cancel window, keep or credit on late cancel) and a pencil to rename staff (the signup owner starts as their username).
   - Apply CreditNote at checkout if time allows.
   - Seed data, README, demo script, a rehearsal over the tunnel on the laptop.
 

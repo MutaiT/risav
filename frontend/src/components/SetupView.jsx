@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { apiDelete, apiGet, apiPatch, apiPost } from '../api';
+import PolicyCard from './PolicyCard';
 import ServiceForm from './ServiceForm';
 import ServiceTable from './ServiceTable';
 import StaffCard from './StaffCard';
@@ -11,6 +12,7 @@ function SetupView({ me }) {
 
     const [services, setServices] = useState(null);
     const [staff, setStaff] = useState(null);
+    const [policy, setPolicy] = useState(null);
     const [message, setMessage] = useState(null);       // { type, text }
     const [editing, setEditing] = useState(null);       // the service being edited, or null
     const [showServiceForm, setShowServiceForm] = useState(false);
@@ -20,10 +22,11 @@ function SetupView({ me }) {
     const canEdit = me.role === 'owner';
 
     const load = useCallback(() => {
-        return Promise.all([apiGet('/api/services/'), apiGet('/api/staff/')])
-            .then(([serviceList, staffList]) => {
+        return Promise.all([apiGet('/api/services/'), apiGet('/api/staff/'), apiGet('/api/policy/')])
+            .then(([serviceList, staffList, policyData]) => {
                 setServices(serviceList);
                 setStaff(staffList);
+                setPolicy(policyData);
             })
             .catch((error) => setMessage({ type: 'danger', text: error.message }));
     }, []);
@@ -36,8 +39,8 @@ function SetupView({ me }) {
     const save = async (promise, successText) => {
         try {
             await promise;
+            await load();   // reload first, so the message appears with the new numbers
             setMessage({ type: 'success', text: successText });
-            await load();
             return true;
         } catch (error) {
             setMessage({ type: 'danger', text: error.message });
@@ -61,7 +64,7 @@ function SetupView({ me }) {
         if (ok) setNewStaffName('');
     };
 
-    if (!services || !staff) {
+    if (!services || !staff || !policy) {
         return (
             <div className="py-5 text-center">
                 {message
@@ -141,6 +144,13 @@ function SetupView({ me }) {
                 </div>
             </div>
 
+            {/* DEPOSIT RULES (reloading services afterwards updates their deposit column) */}
+            <PolicyCard
+                policy={policy}
+                canEdit={canEdit}
+                onSave={(data) => save(apiPatch('/api/policy/', data), 'Deposit and cancellation rules saved.')}
+            />
+
             {/* STAFF */}
             <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
@@ -166,6 +176,10 @@ function SetupView({ me }) {
                             member={member}
                             services={services}
                             canEdit={canEdit}
+                            onRename={(name) => save(
+                                apiPatch(`/api/staff/${member.id}/`, { name }),
+                                `Renamed to ${name}.`,
+                            )}
                             onSetServices={(ids) => save(
                                 apiPatch(`/api/staff/${member.id}/`, { services: ids }),
                                 `${member.name}'s services saved.`,
