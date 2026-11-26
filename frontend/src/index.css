@@ -1,0 +1,122 @@
+/* BookPesa colours: one green for actions and money, everything else is Bootstrap. */
+:root {
+    --brand: #1f7a46;
+    --brand-dark: #17603a;
+    --brand-soft: #e6f2ea;
+}
+
+body {
+    background-color: #f5f7f5;
+}
+
+/* The booking page is one narrow column, so it looks the same on a phone and a laptop */
+.booking-shell {
+    max-width: 560px;
+    margin: 0 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+.text-brand {
+    color: var(--brand);
+}
+
+.btn-brand {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: white;
+}
+
+.btn-brand:hover,
+.btn-brand:focus,
+.btn-brand:disabled {
+    background: var(--brand-dark);
+    border-color: var(--brand-dark);
+    color: white;
+}
+
+.btn-outline-brand {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.btn-outline-brand:hover {
+    background: var(--brand);
+    color: white;
+}
+
+/* Round initial / logo */
+.brand-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--brand);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.step-title {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #5c6b62;
+    margin-bottom: 12px;
+}
+
+.summary-card {
+    border-color: #dfe7e1;
+}
+
+.summary-card summary {
+    cursor: pointer;
+    font-weight: 500;
+}
+
+/* Day chips: one row that scrolls sideways */
+.day-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.day-chip {
+    white-space: nowrap;
+    /* Bootstrap buttons read their colours from these variables */
+    --bs-btn-bg: white;
+    --bs-btn-border-color: #ced8d1;
+    --bs-btn-hover-bg: var(--brand-soft);
+    --bs-btn-hover-border-color: var(--brand);
+    --bs-btn-active-bg: var(--brand);
+    --bs-btn-active-border-color: var(--brand);
+    --bs-btn-active-color: white;
+}
+
+.day-chip.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: white;
+}
+
+/* Time buttons in a grid: 4 across on a phone, more on a laptop */
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 8px;
+}
+
+.success-mark {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+}

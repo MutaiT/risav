@@ -29,7 +29,10 @@ cd backend && . venv/bin/activate
 python manage.py runserver        # http://127.0.0.1:8000
 python manage.py test             # 71 tests, all passing
 python manage.py seed_demo        # demo login: demo / demo-pass-2026
+
+cd frontend && npm install && npm run dev   # http://127.0.0.1:5173/b/demo-braids-studio
 ```
+Vite proxies `/api`, `/admin`, `/login`, `/logout`, `/signup` and `/static` to Django on :8000, so open the app on :5173.
 Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the template.
 
 ## Done (day 1)
@@ -100,11 +103,12 @@ Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the
 - [x] **Day 1 (25th), afternoon: backend core.** Done, see "API so far" below.
 - [ ] **Day 2 (26th): money flow, then React booking page.**
   - [x] Daraja client, booking creation, status, retry and callback (done on the 25th).
-  - [ ] Test against the real sandbox through a cloudflared/ngrok tunnel.
+  - [x] Real sandbox test (26th, no tunnel yet, `PUBLIC_BASE_URL=https://example.com` for the run): STK Push accepted, the status poll's STK Query works, retry works. Found and fixed: Safaricom sends "still processing" as `ResultCode 4999`.
+  - [ ] Successful payment + callback: needs `cloudflared` (user installing) and a real phone entering a PIN.
   - [x] Owner booking actions and the React helper endpoints (done on the 25th; see "API so far").
   - [x] Bottom-up explanation for the presentation: https://claude.ai/artifact/Fm6hXL95X98gUAYgxTbhrQ (update it when React lands).
-  - `frontend/` with Vite + React: Vite `server.proxy` forwards `/api` and `/admin` to :8000; send the `csrftoken` cookie as `X-CSRFToken`; react-router `/b/:slug`, `/dashboard`. Keep it simple; the course hasn't covered React↔Django yet.
-  - Public booking page: service → staff → date and slot → details → pay (STK Push, poll status every 3 s, retry, Paybill fallback text using the booking code).
+  - [x] `frontend/` (same package versions as the user's hospital-frontend). No react-router: `App.jsx` matches `window.location.pathname` (`/b/<slug>`), add `/dashboard` the same way. `src/api.js` (`apiGet`, `apiPost` with `X-CSRFToken`), `src/format.js`.
+  - [x] Public booking page (`components/BookingPage.jsx` and its step components): service → staff (skipped when only one person does it) → day chips + time grid → details → `PaymentStatus` (polls every 3 s, countdown, retry, Paybill fallback, confirmed screen). Checked headlessly at phone width with Playwright; no console errors.
 - [ ] **Day 3 (27th): dashboard and demo.**
   - React dashboard: today's bookings with actions. Services/staff/hours are managed in the Django admin if time runs out.
   - Apply CreditNote at checkout if time allows.

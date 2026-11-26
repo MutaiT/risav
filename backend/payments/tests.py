@@ -68,6 +68,10 @@ class DarajaClientTests(APITestCase):
         get.return_value = fake_response(200, {'access_token': 'tok'})
         post.return_value = fake_response(500, {'errorCode': '500.001.1001', 'errorMessage': 'The transaction is being processed'})
         self.assertIsNone(self.client_.stk_query('ws_CO_1'))
+        # Seen in the real sandbox on 26 Nov: "still processing" sent as result code 4999
+        post.return_value = fake_response(200, {'ResponseCode': '0', 'ResultCode': '4999',
+                                                'ResultDesc': 'The transaction is still under processing'})
+        self.assertIsNone(self.client_.stk_query('ws_CO_1'))
         post.return_value = fake_response(200, {'ResponseCode': '0', 'ResultCode': '1032', 'ResultDesc': 'Request cancelled by user'})
         self.assertEqual(self.client_.stk_query('ws_CO_1'), (1032, 'Request cancelled by user'))
 

@@ -121,8 +121,9 @@ class DarajaClient:
         """
         payload = {**self._signed_payload(), 'CheckoutRequestID': checkout_request_id}
         status, data = self._post('/mpesa/stkpushquery/v1/query', payload)
+        # Safaricom says "not finished yet" in two ways: an error code, or result code 4999.
+        if data.get('errorCode') == '500.001.1001' or str(data.get('ResultCode')) == '4999':
+            return None
         if 'ResultCode' in data:
             return int(data['ResultCode']), data.get('ResultDesc', '')
-        if data.get('errorCode') == '500.001.1001':  # "The transaction is being processed"
-            return None
         raise DarajaError(data.get('errorMessage') or 'Could not check the payment with M-Pesa.')
