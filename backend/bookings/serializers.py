@@ -4,9 +4,11 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from catalog.models import Service
+from payments.models import Payment
 from scheduling.models import StaffMember
 from tenants.models import Business
 
+from .models import Booking
 from .phone import normalize_phone
 
 MAX_DAYS_AHEAD = 60
@@ -91,3 +93,39 @@ class BookingRequestSerializer(serializers.Serializer):
             return normalize_phone(value)
         except ValueError as exc:
             raise serializers.ValidationError(str(exc))
+
+
+# --- Owner dashboard ---
+
+class OwnerBookingSerializer(serializers.ModelSerializer):
+    code = serializers.CharField(read_only=True)
+    customer = serializers.CharField(source='customer.name')
+    customer_phone = serializers.CharField(source='customer.phone')
+    no_show_count = serializers.IntegerField(source='customer.no_show_count')
+    service = serializers.CharField(source='service.name')
+    staff = serializers.CharField(source='staff.name')
+    status_label = serializers.CharField(source='get_status_display')
+    balance_due = serializers.IntegerField(read_only=True)
+    paid = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Booking
+        fields = ['id', 'code', 'start', 'end', 'status', 'status_label', 'source',
+                  'customer', 'customer_phone', 'no_show_count', 'service', 'staff',
+                  'total_price', 'deposit_amount', 'paid', 'balance_due']
+
+    def get_paid(self, obj):
+        # paid_total is added by the list view with one query (annotate), not one per row.
+        # The database sum is None when there are no payments yet.
+        return getattr(obj, 'paid_total', None) or 0
+
+
+class MarkPaidSerializer(serializers.Serializer):
+    method = serializers.ChoiceField(choices=['paybill', 'cash'])
+    mpesa_receipt = serializers.CharField(max_length=20, required=False, allow_blank=True)
+
+    def validate_mpesa_receipt(self, value):
+        value = value.strip().upper()
+        if value and Payment.objects.filter(mpesa_receipt=value).exists():
+            raise serializers.ValidationError('This M-Pesa receipt has already been used.')
+        return value

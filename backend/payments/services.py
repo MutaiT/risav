@@ -60,6 +60,15 @@ def send_stk_push(booking, phone):
     return payment
 
 
+def record_manual_payment(booking, method, receipt=''):
+    """The owner saw the money arrive (Paybill by hand, or cash) and presses "Mark paid"."""
+    payment = Payment.objects.create(
+        business=booking.business, booking=booking, method=method,
+        amount=booking.deposit_amount, phone=booking.customer.phone,
+    )
+    return mark_paid(payment, receipt or None)
+
+
 def mark_failed(payment, result_code, result_desc):
     if payment.status != 'pending':
         return

@@ -5,6 +5,10 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.text import slugify
+from django.views.decorators.csrf import ensure_csrf_cookie
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
 
 from bookings.models import Booking
 from scheduling.models import StaffMember
@@ -76,3 +80,32 @@ def dashboard(request):
         'confirmed_count': Booking.objects.filter(business=business, status='confirmed', start__gte=timezone.now()).count(),
     }
     return render(request, 'accounts/dashboard.html', context)
+
+
+# --- Small API endpoints for the React app ---
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+@ensure_csrf_cookie
+def api_csrf(request):
+    """Sets the csrftoken cookie. React reads it and sends it back as the X-CSRFToken header."""
+    return Response({'detail': 'CSRF cookie set'})
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+@ensure_csrf_cookie
+def api_me(request):
+    """Who is logged in. React calls this first; a 403 means "go to /login/"."""
+    user = request.user
+    business = user.business
+    return Response({
+        'username': user.username,
+        'name': user.get_full_name() or user.username,
+        'role': user.role,
+        'business': {
+            'name': business.name,
+            'slug': business.slug,
+            'booking_link': request.build_absolute_uri(f'/b/{business.slug}'),
+        } if business else None,
+    })

@@ -1,4 +1,5 @@
 import secrets
+from datetime import timedelta
 
 from django.db import models
 from django.db.models import Q
@@ -118,6 +119,22 @@ class Booking(models.Model):
     @property
     def balance_due(self):
         return self.total_price - self.deposit_amount - self.credit_applied
+
+    def amount_paid(self):
+        return sum(p.amount for p in self.payments.filter(status='success'))
+
+    def deposit_on_cancel(self, by, now=None):
+        """'credit' or 'kept': what happens to the paid deposit when this booking is cancelled.
+
+        Uses policy_snapshot (the rules the customer agreed to), not today's policy.
+        """
+        if by == 'business':
+            return 'credit'  # not the customer's fault
+        now = now or timezone.now()
+        window = timedelta(hours=self.policy_snapshot.get('cancel_window_hours', 24))
+        if self.start - now >= window:
+            return 'credit'  # cancelled early enough
+        return 'credit' if self.policy_snapshot.get('late_cancel_rule') == 'credit' else 'kept'
 
     def __str__(self):
         return f'{self.code} {self.customer.name} {timezone.localtime(self.start):%d %b %H:%M}'

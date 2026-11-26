@@ -4,12 +4,14 @@ from django.db import IntegrityError
 from django.test import TestCase
 from django.utils import timezone
 
+from accounts.models import User
 from catalog.models import Service
+from payments.models import Payment
 from scheduling.models import StaffMember, WorkingHours
 from tenants.models import Business, DepositPolicy
 from tenants.test_helpers import make_business
 
-from .models import Booking, Customer
+from .models import Booking, CreditNote, Customer
 from .phone import can_receive_stk, normalize_phone
 
 
@@ -137,3 +139,106 @@ class PublicApiTests(TestCase):
         other, _ = make_business('other')
         theirs = Service.objects.create(business=other, name='X', duration_min=30, price=100)
         self.assertEqual(self.slots(service=theirs.id).status_code, 404)
+
+
+class OwnerBookingTests(TestCase):
+    """Dashboard list and the complete / no-show / cancel / mark-paid buttons."""
+
+    def setUp(self):
+        self.biz, self.owner = make_business('glam')
+        self.other_biz, self.other_owner = make_business('rival')
+        self.service = Service.objects.create(business=self.biz, name='Cut', duration_min=60, price=1500)
+        self.staff = StaffMember.objects.create(business=self.biz, name='Amina')
+        self.customer = Customer.objects.create(business=self.biz, name='Joy', phone='254711111111')
+        self.client.force_login(self.owner)
+
+    def make(self, hours_from_now, status='confirmed', paid=True, late_rule='forfeit'):
+        start = timezone.now().replace(microsecond=0) + timedelta(hours=hours_from_now)
+        booking = Booking.objects.create(
+            business=self.biz, staff=self.staff, customer=self.customer, service=self.service,
+            start=start, end=start + timedelta(hours=1), blocked_until=start + timedelta(hours=1),
+            status=status, total_price=1500, deposit_amount=500,
+            hold_expires_at=timezone.now() + timedelta(minutes=10) if status == 'pending_payment' else None,
+            policy_snapshot={'cancel_window_hours': 24, 'late_cancel_rule': late_rule},
+        )
+        if paid:
+            Payment.objects.create(business=self.biz, booking=booking, amount=500, status='success')
+        return booking
+
+    def post(self, booking, action, data=None):
+        return self.client.post(f'/api/bookings/{booking.pk}/{action}/', data or {}, content_type='application/json')
+
+    def test_list_for_today(self):
+        self.make(0)
+        self.make(0, status='expired', paid=False)  # hidden
+        resp = self.client.get('/api/bookings/')
+        self.assertEqual(resp.status_code, 200)
+        rows = resp.json()['bookings']
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]['paid'], rows[0]['balance_due']), (500, 1000))
+
+    def test_staff_role_can_run_bookings(self):
+        staff_user = User.objects.create_user('amina', password='x-pass-2026', business=self.biz, role='staff')
+        self.client.force_login(staff_user)
+        self.assertEqual(self.post(self.make(-2), 'complete').status_code, 200)
+
+    def test_other_business_gets_404_everywhere(self):
+        booking = self.make(-2)
+        self.client.force_login(self.other_owner)
+        self.assertEqual(self.client.get('/api/bookings/').json()['bookings'], [])
+        for action in ['complete', 'no-show', 'cancel', 'mark-paid']:
+            self.assertEqual(self.post(booking, action, {'method': 'cash'}).status_code, 404, action)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, 'confirmed')
+
+    def test_complete(self):
+        resp = self.post(self.make(-2), 'complete')
+        self.assertEqual(resp.json()['booking']['status'], 'completed')
+        self.assertIn('KES 1000', resp.json()['message'])
+
+    def test_no_show_keeps_deposit_and_counts(self):
+        resp = self.post(self.make(-1), 'no-show')
+        self.assertEqual(resp.status_code, 200)
+        self.customer.refresh_from_db()
+        self.assertEqual(self.customer.no_show_count, 1)
+        self.assertFalse(CreditNote.objects.exists())
+
+    def test_no_show_not_before_start(self):
+        self.assertEqual(self.post(self.make(3), 'no-show').status_code, 400)
+
+    def test_early_cancel_gives_credit(self):
+        self.post(self.make(48), 'cancel')
+        self.assertEqual(self.customer.credit_balance(), 500)
+
+    def test_late_cancel_follows_snapshot_not_current_policy(self):
+        # The policy changed to "credit" after booking; the customer agreed to "forfeit".
+        self.biz.policy.late_cancel_rule = 'credit'
+        self.biz.policy.save()
+        resp = self.post(self.make(2, late_rule='forfeit'), 'cancel')
+        self.assertIn('kept', resp.json()['message'])
+        self.assertEqual(self.customer.credit_balance(), 0)
+
+    def test_late_cancel_with_credit_rule(self):
+        self.post(self.make(2, late_rule='credit'), 'cancel')
+        self.assertEqual(self.customer.credit_balance(), 500)
+
+    def test_business_cancel_always_credits(self):
+        self.post(self.make(2), 'cancel', {'by': 'business'})
+        self.assertEqual(self.customer.credit_balance(), 500)
+
+    def test_cancel_unpaid_hold_gives_nothing(self):
+        self.post(self.make(48, status='pending_payment', paid=False), 'cancel')
+        self.assertFalse(CreditNote.objects.exists())
+
+    def test_mark_paid_confirms_and_receipt_used_once(self):
+        first = self.make(5, status='pending_payment', paid=False)
+        resp = self.post(first, 'mark-paid', {'method': 'paybill', 'mpesa_receipt': 'tkr9abc'})
+        self.assertEqual(resp.json()['booking']['status'], 'confirmed')
+        self.assertEqual(Payment.objects.get(booking=first).mpesa_receipt, 'TKR9ABC')
+
+        second = self.make(8, status='pending_payment', paid=False)
+        resp = self.post(second, 'mark-paid', {'method': 'paybill', 'mpesa_receipt': 'TKR9ABC'})
+        self.assertEqual(resp.status_code, 400)
+
+    def test_mark_paid_on_confirmed_is_400(self):
+        self.assertEqual(self.post(self.make(5), 'mark-paid', {'method': 'cash'}).status_code, 400)

@@ -1,7 +1,8 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import F, Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status
@@ -9,15 +10,17 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from accounts.permissions import IsBusinessMember
 from catalog.models import Service
-from payments.services import check_with_daraja, send_stk_push
+from payments.services import check_with_daraja, record_manual_payment, send_stk_push
 from scheduling.models import StaffMember
 from scheduling.slots import free_starts
 from tenants.models import Business
 
-from .models import Booking, Customer
+from .models import Booking, CreditNote, Customer
 from .phone import can_receive_stk, normalize_phone
-from .serializers import BookingRequestSerializer, PublicBusinessSerializer, SlotQuerySerializer
+from .serializers import (BookingRequestSerializer, MarkPaidSerializer, OwnerBookingSerializer,
+                          PublicBusinessSerializer, SlotQuerySerializer)
 
 # How long to wait before asking Daraja ourselves, and how often after that.
 QUERY_AFTER = timedelta(seconds=20)
@@ -205,3 +208,109 @@ def public_retry_payment(request, ref):
 
     send_stk_push(booking, phone)
     return Response(booking_status_data(booking))
+
+
+# --- Owner dashboard (logged in; owner or staff of this business) ---
+
+def get_own_booking(request, pk):
+    return get_object_or_404(
+        Booking.objects.select_related('customer', 'service', 'staff', 'business'),
+        pk=pk, business=request.user.business,
+    )
+
+
+def owner_booking_data(booking, message=''):
+    booking.paid_total = booking.amount_paid()
+    return {'booking': OwnerBookingSerializer(booking).data, 'message': message}
+
+
+@api_view(['GET'])
+@permission_classes([IsBusinessMember])
+def owner_bookings(request):
+    """Bookings for one day (?date=YYYY-MM-DD, default today), for the dashboard."""
+    day = request.query_params.get('date')
+    try:
+        day = date.fromisoformat(day) if day else timezone.localdate()
+    except ValueError:
+        return Response({'date': ['Use the format YYYY-MM-DD.']}, status=status.HTTP_400_BAD_REQUEST)
+
+    bookings = (
+        Booking.objects.filter(business=request.user.business, start__date=day)
+        .exclude(status='expired')  # unpaid holds that ran out are just noise
+        .select_related('customer', 'service', 'staff')
+        .annotate(paid_total=Sum('payments__amount', filter=Q(payments__status='success')))
+    )
+    return Response({'date': day, 'bookings': OwnerBookingSerializer(bookings, many=True).data})
+
+
+@api_view(['POST'])
+@permission_classes([IsBusinessMember])
+def owner_complete(request, pk):
+    booking = get_own_booking(request, pk)
+    if booking.status != 'confirmed':
+        return Response({'detail': 'Only confirmed bookings can be completed.'}, status=status.HTTP_400_BAD_REQUEST)
+    booking.status = 'completed'
+    booking.save(update_fields=['status', 'updated_at'])
+    return Response(owner_booking_data(booking, f'Completed. Collect KES {booking.balance_due}.'))
+
+
+@api_view(['POST'])
+@permission_classes([IsBusinessMember])
+def owner_no_show(request, pk):
+    booking = get_own_booking(request, pk)
+    if booking.status != 'confirmed':
+        return Response({'detail': 'Only confirmed bookings can be marked as no-show.'}, status=status.HTTP_400_BAD_REQUEST)
+    if timezone.now() < booking.start:
+        return Response({'detail': 'The appointment has not started yet.'}, status=status.HTTP_400_BAD_REQUEST)
+    with transaction.atomic():
+        booking.status = 'no_show'
+        booking.save(update_fields=['status', 'updated_at'])
+        # F() adds 1 in the database, so two clicks at once can't lose a count.
+        Customer.objects.filter(pk=booking.customer_id).update(no_show_count=F('no_show_count') + 1)
+    # The deposit is kept: that is the whole point of taking one.
+    return Response(owner_booking_data(booking, f'No-show recorded. Deposit of KES {booking.amount_paid()} kept.'))
+
+
+@api_view(['POST'])
+@permission_classes([IsBusinessMember])
+def owner_cancel(request, pk):
+    """Cancel. Body: {"by": "customer"} (default) or {"by": "business"}."""
+    booking = get_own_booking(request, pk)
+    by = request.data.get('by', 'customer')
+    if by not in ('customer', 'business'):
+        return Response({'by': ['Use "customer" or "business".']}, status=status.HTTP_400_BAD_REQUEST)
+    if booking.status not in ('pending_payment', 'confirmed'):
+        return Response({'detail': 'This booking cannot be cancelled now.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    paid = booking.amount_paid()
+    with transaction.atomic():
+        booking.status = 'cancelled'
+        booking.save(update_fields=['status', 'updated_at'])
+        if not paid:
+            message = 'Cancelled. No deposit had been paid.'
+        elif booking.deposit_on_cancel(by) == 'credit':
+            CreditNote.objects.create(business=booking.business, customer=booking.customer,
+                                      amount=paid, from_booking=booking)
+            message = f'Cancelled. KES {paid} credit saved for {booking.customer.name}.'
+        else:
+            message = f'Cancelled late. Deposit of KES {paid} kept.'
+    return Response(owner_booking_data(booking, message))
+
+
+@api_view(['POST'])
+@permission_classes([IsBusinessMember])
+def owner_mark_paid(request, pk):
+    """For deposits paid by Paybill by hand, or in cash. Body: {"method": "paybill"|"cash", "mpesa_receipt": "..."}"""
+    booking = get_own_booking(request, pk)
+    if booking.status not in ('pending_payment', 'expired'):
+        return Response({'detail': 'This booking is not waiting for a deposit.'}, status=status.HTTP_400_BAD_REQUEST)
+    serializer = MarkPaidSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    record_manual_payment(booking, serializer.validated_data['method'], serializer.validated_data.get('mpesa_receipt'))
+    booking.refresh_from_db()
+    if booking.status == 'confirmed':
+        message = 'Deposit recorded. Booking confirmed.'
+    else:
+        message = 'Deposit recorded, but the slot was taken meanwhile, so it was saved as credit.'
+    return Response(owner_booking_data(booking, message))

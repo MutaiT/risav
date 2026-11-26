@@ -10,4 +10,6 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(redirect_authenticated_user=True), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
+    path('api/csrf/', views.api_csrf, name='api-csrf'),
+    path('api/me/', views.api_me, name='api-me'),
 ]

@@ -16,3 +16,13 @@ class IsBusinessOwner(BasePermission):
         if request.method in SAFE_METHODS:
             return True
         return user.role == 'owner'
+
+
+class IsBusinessMember(BasePermission):
+    """Owner or staff of a business. Used for day-to-day booking work."""
+
+    message = 'This account is not linked to a business.'
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user and user.is_authenticated and user.business_id)

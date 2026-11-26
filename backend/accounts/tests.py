@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from tenants.models import Business
+from tenants.test_helpers import make_business
 
 from .models import User
 
@@ -32,3 +33,18 @@ class SignupTests(TestCase):
     def test_dashboard_needs_login(self):
         resp = self.client.get(reverse('dashboard'))
         self.assertRedirects(resp, f"{reverse('login')}?next={reverse('dashboard')}")
+
+
+class ReactHelperApiTests(TestCase):
+    def test_me_needs_login(self):
+        self.assertEqual(self.client.get('/api/me/').status_code, 403)
+
+    def test_me_returns_business_and_sets_csrf(self):
+        _, owner = make_business('glam')
+        self.client.force_login(owner)
+        resp = self.client.get('/api/me/')
+        self.assertEqual(resp.json()['business']['slug'], 'glam')
+        self.assertIn('csrftoken', resp.cookies)
+
+    def test_csrf_endpoint_sets_cookie(self):
+        self.assertIn('csrftoken', self.client.get('/api/csrf/').cookies)

@@ -13,6 +13,7 @@ from django.utils import timezone
 from accounts.models import User
 from bookings.models import Booking, Customer
 from catalog.models import Service
+from payments.models import Payment
 from scheduling.models import StaffMember, WorkingHours
 from tenants.models import Business, DepositPolicy
 
@@ -25,7 +26,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        # Bookings protect their service, staff and customer, so they go first.
+        # Bookings protect their service, staff and customer (and payments protect bookings), so they go first.
+        Payment.objects.filter(business__slug='demo-braids-studio').delete()
         Booking.objects.filter(business__slug='demo-braids-studio').delete()
         Business.objects.filter(slug='demo-braids-studio').delete()
         User.objects.filter(username=DEMO_USERNAME).delete()
@@ -67,14 +69,20 @@ class Command(BaseCommand):
             (customers[1], services[2], akinyi, 0, time(10)),
             (customers[2], services[1], akinyi, 1, time(14)),
         ]
-        for customer, service, staff, days_ahead, at in plan:
+        for n, (customer, service, staff, days_ahead, at) in enumerate(plan, start=1):
             start = datetime.combine(today + timedelta(days=days_ahead), at, tzinfo=tz)
             end = start + timedelta(minutes=service.duration_min)
-            Booking.objects.create(
+            booking = Booking.objects.create(
                 business=biz, staff=staff, customer=customer, service=service,
                 start=start, end=end, blocked_until=end + timedelta(minutes=service.buffer_min),
                 status='confirmed', total_price=service.price, deposit_amount=service.deposit_amount(),
                 policy_snapshot=biz.policy.as_snapshot(),
+            )
+            # Confirmed means the deposit was paid, so record it like a real M-Pesa payment.
+            Payment.objects.create(
+                business=biz, booking=booking, method='stk', amount=booking.deposit_amount,
+                phone=customer.phone, status='success', result_code=0, result_desc='Paid',
+                mpesa_receipt=f'DEMO{booking.pk:06d}',
             )
 
         self.stdout.write(self.style.SUCCESS(
