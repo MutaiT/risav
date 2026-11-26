@@ -46,11 +46,14 @@ class Command(BaseCommand):
             Service.objects.create(business=biz, name='Cornrows', duration_min=120, price=1500, buffer_min=10),
             Service.objects.create(business=biz, name='Classic lash extensions', duration_min=90, price=2500,
                                    deposit_override=800, buffer_min=10),
+            # Sandbox STK Push takes real money from a real phone, so the live demo pays with this one.
+            Service.objects.create(business=biz, name='Test booking (KES 1)', duration_min=15, price=1),
         ]
 
         wanjiru = StaffMember.objects.create(business=biz, user=owner, name='Wanjiru')
         akinyi = StaffMember.objects.create(business=biz, name='Akinyi')
         wanjiru.services.set(services[:2])
+        wanjiru.services.add(services[3])
         akinyi.services.set(services)
         for staff in [wanjiru, akinyi]:
             for day in range(6):  # Monday to Saturday
@@ -63,22 +66,28 @@ class Command(BaseCommand):
             Customer.objects.create(business=biz, name='Mercy Njeri', phone='254712345678'),
             Customer.objects.create(business=biz, name='Faith Otieno', phone='254798765432'),
             Customer.objects.create(business=biz, name='Brian Kiprop', phone='254110123456'),
+            # Missed an appointment yesterday, so the dashboard shows her no-show badge today.
+            Customer.objects.create(business=biz, name='Joy Wairimu', phone='254722000111', no_show_count=1),
         ]
+        # (customer, service, staff, days from today, time, status)
         plan = [
-            (customers[0], services[0], wanjiru, 0, time(9)),
-            (customers[1], services[2], akinyi, 0, time(10)),
-            (customers[2], services[1], akinyi, 1, time(14)),
+            (customers[0], services[1], wanjiru, -1, time(10), 'completed'),
+            (customers[3], services[1], akinyi, -1, time(11), 'no_show'),
+            (customers[0], services[0], wanjiru, 0, time(9), 'confirmed'),
+            (customers[1], services[2], akinyi, 0, time(10), 'confirmed'),
+            (customers[3], services[2], akinyi, 0, time(15), 'confirmed'),
+            (customers[2], services[1], akinyi, 1, time(14), 'confirmed'),
         ]
-        for n, (customer, service, staff, days_ahead, at) in enumerate(plan, start=1):
+        for customer, service, staff, days_ahead, at, status in plan:
             start = datetime.combine(today + timedelta(days=days_ahead), at, tzinfo=tz)
             end = start + timedelta(minutes=service.duration_min)
             booking = Booking.objects.create(
                 business=biz, staff=staff, customer=customer, service=service,
                 start=start, end=end, blocked_until=end + timedelta(minutes=service.buffer_min),
-                status='confirmed', total_price=service.price, deposit_amount=service.deposit_amount(),
+                status=status, total_price=service.price, deposit_amount=service.deposit_amount(),
                 policy_snapshot=biz.policy.as_snapshot(),
             )
-            # Confirmed means the deposit was paid, so record it like a real M-Pesa payment.
+            # Every one of these paid its deposit, so record it like a real M-Pesa payment.
             Payment.objects.create(
                 business=biz, booking=booking, method='stk', amount=booking.deposit_amount,
                 phone=customer.phone, status='success', result_code=0, result_desc='Paid',

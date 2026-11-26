@@ -119,11 +119,12 @@ Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the
   - Vite runs with `strictPort` on 5173 (CSRF trusts only that address). Stop the user's hospital project servers first if they're running: they use 8000 and 5173 too.
   - Services & hours also has the "Deposit and cancellation" card (fixed or percent, free-cancel window, keep or credit on late cancel) and a pencil to rename staff (the signup owner starts as their username).
   - Apply CreditNote at checkout if time allows.
-  - Seed data, README, demo script, a rehearsal over the tunnel on the laptop.
+  - [x] README rewritten for assessors (run steps, Daraja + tunnel, real-money warning, rules the code keeps).
+  - [x] `seed_demo` (26th): adds the **Test booking (KES 1)** service (use it for real-phone payments), a completed and a no-show visit yesterday, and Joy Wairimu today with a no-show badge. Bookings are relative to today, so **run it again on the morning of the 27th**. Test signup businesses (`nails-by-test-*`, `policy-test-*`) were deleted by hand; seed_demo only rebuilds the demo business, so delete any rehearsal signups the same way.
+  - Demo script, a rehearsal over the tunnel on the laptop, update the walkthrough artifact.
 
 **Cut until after the demo:** `expire_holds` command (lapsed holds already count as free), Fernet encryption of DarajaCredential, money-saved report, walk-in entry, add-ons, time off, C2B auto-matching, SMS reminders, reschedules, CSV export, throttling, live deployment.
 
 ## Open items
 - **Sandbox STK Push to a real phone takes real money** (confirmed 26 Nov: KES 1 left the user's M-Pesa, paid to test Paybill 174379, not refundable). In the demo, only pay from a real phone with a KES 1 service.
-- No git repo yet. Run `git init` and make a first commit; the `.gitignore` already exists.
 - **Urgent (needed by the morning of the 26th):** the user needs Daraja sandbox keys from developer.safaricom.co.ke, to go in `.env`, and a tunnel tool (cloudflared or ngrok) installed.
