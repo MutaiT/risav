@@ -112,7 +112,7 @@ class OwnerBookingSerializer(serializers.ModelSerializer):
         model = Booking
         fields = ['id', 'code', 'start', 'end', 'status', 'status_label', 'source',
                   'customer', 'customer_phone', 'no_show_count', 'service', 'staff',
-                  'total_price', 'deposit_amount', 'paid', 'balance_due']
+                  'total_price', 'deposit_amount', 'credit_applied', 'paid', 'balance_due']
 
     def get_paid(self, obj):
         # paid_total is added by the list view with one query (annotate), not one per row.

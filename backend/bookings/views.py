@@ -17,6 +17,7 @@ from scheduling.models import StaffMember
 from scheduling.slots import free_starts
 from tenants.models import Business
 
+from .credit import release_credit, use_credit
 from .models import Booking, CreditNote, Customer
 from .phone import can_receive_stk, normalize_phone
 from .serializers import (BookingRequestSerializer, MarkPaidSerializer, OwnerBookingSerializer,
@@ -52,6 +53,8 @@ def booking_status_data(booking):
         'staff': booking.staff.name,
         'start': timezone.localtime(booking.start).isoformat(),
         'deposit': booking.deposit_amount,
+        'credit_applied': booking.credit_applied,
+        'due_now': booking.due_now,  # deposit minus credit: what the M-Pesa prompt asks for
         'balance_due': booking.balance_due,
         'hold_expires_at': hold.isoformat() if hold else None,
         'seconds_left': max(0, int((hold - now).total_seconds())) if hold else 0,
@@ -129,7 +132,7 @@ def public_create_booking(request, slug):
         # booking the same slot at the same moment are handled one after the other.
         with transaction.atomic():
             # Old unpaid holds must not block the slot (or the unique constraint).
-            Booking.objects.filter(staff=staff).lapsed_holds().update(status='expired')
+            Booking.objects.filter(staff=staff).lapsed_holds().expire()
 
             if Booking.objects.overlapping(staff, start, blocked_until).exists():
                 return taken
@@ -140,6 +143,8 @@ def public_create_booking(request, slug):
                 business=business, phone=data['phone'],
                 defaults={'name': data['name'], 'email': data.get('email', '')},
             )
+            # Their own lapsed holds give their credit back before we look for it.
+            Booking.objects.filter(customer=customer).lapsed_holds().expire()
             booking = Booking.objects.create(
                 business=business, staff=staff, customer=customer, service=service,
                 start=start, end=end, blocked_until=blocked_until,
@@ -148,11 +153,17 @@ def public_create_booking(request, slug):
                 policy_snapshot=business.policy.as_snapshot(),
                 hold_expires_at=timezone.now() + timedelta(minutes=settings.BOOKING_HOLD_MINUTES),
             )
+            # Credit from an earlier cancellation pays the deposit first.
+            # If it covers all of it, there's nothing to pay and the booking is confirmed now.
+            if use_credit(booking) and booking.due_now == 0:
+                booking.status = 'confirmed'
+                booking.hold_expires_at = None
+                booking.save(update_fields=['status', 'hold_expires_at', 'updated_at'])
     except IntegrityError:
         return taken  # the database constraint caught a clash the check missed
 
     # Sent after the transaction so the slow call to Safaricom doesn't hold the lock.
-    if can_receive_stk(customer.phone):
+    if booking.due_now and can_receive_stk(customer.phone):
         send_stk_push(booking, customer.phone)
     return Response(booking_status_data(booking), status=status.HTTP_201_CREATED)
 
@@ -172,8 +183,8 @@ def public_booking_status(request, ref):
             check_with_daraja(payment)
             booking.refresh_from_db()
         if booking.status == 'pending_payment' and booking.hold_expires_at <= now:
-            booking.status = 'expired'
-            booking.save(update_fields=['status', 'updated_at'])
+            Booking.objects.filter(pk=booking.pk).expire()
+            booking.refresh_from_db()
 
     return Response(booking_status_data(booking))
 
@@ -240,7 +251,7 @@ def owner_bookings(request):
 
     business = request.user.business
     # Holds are only marked expired when something touches them, so tidy up first.
-    Booking.objects.filter(business=business).lapsed_holds().update(status='expired')
+    Booking.objects.filter(business=business).lapsed_holds().expire()
 
     bookings = (
         Booking.objects.filter(business=business, start__date=day)
@@ -277,7 +288,7 @@ def owner_no_show(request, pk):
         # F() adds 1 in the database, so two clicks at once can't lose a count.
         Customer.objects.filter(pk=booking.customer_id).update(no_show_count=F('no_show_count') + 1)
     # The deposit is kept: that is the whole point of taking one.
-    return Response(owner_booking_data(booking, f'No-show recorded. Deposit of KES {booking.amount_paid()} kept.'))
+    return Response(owner_booking_data(booking, f'No-show recorded. Deposit of KES {booking.amount_paid() + booking.credit_applied} kept.'))
 
 
 @api_view(['POST'])
@@ -291,10 +302,13 @@ def owner_cancel(request, pk):
     if booking.status not in ('pending_payment', 'confirmed'):
         return Response({'detail': 'This booking cannot be cancelled now.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    paid = booking.amount_paid()
     with transaction.atomic():
+        if booking.status == 'pending_payment':
+            release_credit(booking)  # never went ahead, so any credit it was using goes back
+        # Credit used on this booking counts as deposit paid.
+        paid = booking.amount_paid() + booking.credit_applied
         booking.status = 'cancelled'
-        booking.save(update_fields=['status', 'updated_at'])
+        booking.save(update_fields=['status', 'credit_applied', 'updated_at'])
         if not paid:
             message = 'Cancelled. No deposit had been paid.'
         elif booking.deposit_on_cancel(by) == 'credit':

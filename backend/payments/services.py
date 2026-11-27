@@ -9,6 +9,7 @@ import logging
 from django.conf import settings
 from django.db import IntegrityError, transaction
 
+from bookings.credit import use_credit
 from bookings.models import Booking, CreditNote
 
 from .daraja import DarajaClient, DarajaError
@@ -48,7 +49,7 @@ def send_stk_push(booking, phone):
     """
     payment = Payment.objects.create(
         business=booking.business, booking=booking, method='stk',
-        amount=booking.deposit_amount, phone=phone,
+        amount=booking.due_now, phone=phone,
     )
     try:
         client = DarajaClient.from_settings()
@@ -64,7 +65,7 @@ def record_manual_payment(booking, method, receipt=''):
     """The owner saw the money arrive (Paybill by hand, or cash) and presses "Mark paid"."""
     payment = Payment.objects.create(
         business=booking.business, booking=booking, method=method,
-        amount=booking.deposit_amount, phone=booking.customer.phone,
+        amount=booking.due_now, phone=booking.customer.phone,
     )
     return mark_paid(payment, receipt or None)
 
@@ -115,6 +116,12 @@ def confirm_booking(booking, amount_paid):
         clash = (Booking.objects.overlapping(booking.staff, booking.start, booking.blocked_until)
                  .exclude(pk=booking.pk).exists())
         if not clash:
+            if amount_paid < booking.due_now:
+                # Paid after the hold lapsed, and its credit went back to the customer then.
+                # Use their credit again if it's still there; whatever is left short is paid at the appointment.
+                use_credit(booking)
+                booking.deposit_amount = min(booking.deposit_amount, amount_paid + booking.credit_applied)
+                booking.save(update_fields=['deposit_amount', 'updated_at'])
             booking.status = 'confirmed'
             booking.hold_expires_at = None
             booking.save(update_fields=['status', 'hold_expires_at', 'updated_at'])
@@ -124,8 +131,7 @@ def confirm_booking(booking, amount_paid):
     CreditNote.objects.create(business=booking.business, customer=booking.customer,
                               amount=amount_paid, from_booking=booking)
     if booking.status == 'pending_payment':
-        booking.status = 'expired'
-        booking.save(update_fields=['status', 'updated_at'])
+        Booking.objects.filter(pk=booking.pk).expire()  # also gives back any credit it was using
 
 
 def check_with_daraja(payment):

@@ -72,6 +72,13 @@ function PaymentStatus({ initialBooking, onStartOver }) {
                 </span>
             </div>
 
+            {booking.credit_applied > 0 && (
+                <div className="alert alert-success py-2 small">
+                    <i className="bi bi-gift me-2"></i>
+                    Your credit of {kes(booking.credit_applied)} paid part of the deposit. {kes(booking.due_now)} left to pay.
+                </div>
+            )}
+
             {/* Prompt sent: waiting for the customer to enter their PIN */}
             {payment?.status === 'pending' && (
                 <div className="card summary-card text-center mb-3">
@@ -79,7 +86,7 @@ function PaymentStatus({ initialBooking, onStartOver }) {
                         <div className="spinner-border text-success mb-3" role="status"></div>
                         <h3 className="h5">Check your phone</h3>
                         <p className="mb-0 text-muted">
-                            Enter your M-Pesa PIN to pay {kes(booking.deposit)} to {booking.business}.
+                            Enter your M-Pesa PIN to pay {kes(booking.due_now)} to {booking.business}.
                         </p>
                     </div>
                 </div>
@@ -104,7 +111,7 @@ function PaymentStatus({ initialBooking, onStartOver }) {
                 </div>
             )}
 
-            <PaybillBox paybill={booking.paybill} amount={booking.deposit} />
+            <PaybillBox paybill={booking.paybill} amount={booking.due_now} />
 
             {!payment && <RetryForm booking={booking} onSent={setBooking} />}
 
@@ -166,7 +173,11 @@ function Confirmed({ booking }) {
                 <i className="bi bi-check-lg"></i>
             </div>
             <h2 className="h4 fw-bold">You're booked!</h2>
-            <p className="text-muted">Deposit received. See you soon.</p>
+            <p className="text-muted">
+                {booking.due_now === 0 && booking.credit_applied > 0
+                    ? 'Your credit covered the deposit, so there was nothing to pay. See you soon.'
+                    : 'Deposit received. See you soon.'}
+            </p>
 
             <div className="card summary-card text-start mt-4">
                 <div className="card-body">
@@ -175,6 +186,9 @@ function Confirmed({ booking }) {
                     <Row label="With" value={booking.staff} />
                     <Row label="When" value={longDateTime(booking.start)} />
                     <Row label="Deposit paid" value={kes(booking.deposit)} />
+                    {booking.credit_applied > 0 && (
+                        <Row label="Of which from your credit" value={kes(booking.credit_applied)} />
+                    )}
                     <Row label="Pay at the appointment" value={<strong>{kes(booking.balance_due)}</strong>} />
                 </div>
             </div>

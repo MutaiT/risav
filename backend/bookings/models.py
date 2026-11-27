@@ -51,6 +51,14 @@ class BookingQuerySet(models.QuerySet):
         """Pending bookings whose payment hold has run out."""
         return self.filter(status='pending_payment', hold_expires_at__lte=now or timezone.now())
 
+    def expire(self):
+        """Mark these bookings expired and give back any credit they were using."""
+        ids = list(self.values_list('pk', flat=True))
+        if not ids:
+            return 0
+        CreditNote.objects.filter(used_on__in=ids).update(used_on=None)
+        return Booking.objects.filter(pk__in=ids).update(status='expired', credit_applied=0, updated_at=timezone.now())
+
     def overlapping(self, staff, start, blocked_until):
         return self.active().filter(staff=staff, start__lt=blocked_until, blocked_until__gt=start)
 
@@ -117,8 +125,14 @@ class Booking(models.Model):
         return f'BK-{self.pk:04d}' if self.pk else 'BK-new'
 
     @property
+    def due_now(self):
+        """What the customer still has to send by M-Pesa: the deposit minus any credit used."""
+        return self.deposit_amount - self.credit_applied
+
+    @property
     def balance_due(self):
-        return self.total_price - self.deposit_amount - self.credit_applied
+        # Credit counts as part of the deposit, so the balance is the same either way.
+        return self.total_price - self.deposit_amount
 
     def amount_paid(self):
         return sum(p.amount for p in self.payments.filter(status='success'))

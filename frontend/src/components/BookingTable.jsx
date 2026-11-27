@@ -106,7 +106,12 @@ function BookingRow({ booking, onComplete, onNoShow, onCancel, onMarkPaid }) {
                 <span className={`badge text-bg-${color}`}>{booking.status_label}</span>
             </td>
 
-            <td className="text-end text-nowrap">{kes(booking.paid)}</td>
+            <td className="text-end text-nowrap">
+                {kes(booking.paid)}
+                {booking.credit_applied > 0 && (
+                    <small className="d-block text-success">+ {kes(booking.credit_applied)} credit</small>
+                )}
+            </td>
             <td className="text-end text-nowrap">
                 {booking.status === 'confirmed' ? kes(booking.balance_due) : '–'}
             </td>

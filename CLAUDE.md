@@ -27,7 +27,7 @@ Full spec: https://claude.ai/artifact/8LL1ZZpXwrZzBFW93fLMZi
 ```bash
 cd backend && . venv/bin/activate
 python manage.py runserver        # http://127.0.0.1:8000
-python manage.py test             # 77 tests, all passing
+python manage.py test             # 83 tests, all passing
 python manage.py seed_demo        # demo login: demo / demo-pass-2026
 
 cd frontend && npm install && npm run dev   # http://127.0.0.1:5173/b/demo-braids-studio
@@ -118,7 +118,9 @@ Secrets live in `backend/.env`, read with python-decouple. `.env.example` is the
   - [x] Services & hours page (`/dashboard/setup` → `SetupView.jsx`, `ServiceForm`, `ServiceTable`, `StaffCard`): add/edit/hide services, add staff, tick services per person, add/remove hours, one-click "Monday to Saturday, 08:00 to 18:00", a warning box listing what stops customers booking. Staff role sees it read-only. Tested with a fresh signup → service → hours → the public page offers times. `Dashboard.jsx` is now the layout (login check + sidebar); `BookingsView.jsx` holds the bookings page.
   - Vite runs with `strictPort` on 5173 (CSRF trusts only that address). Stop the user's hospital project servers first if they're running: they use 8000 and 5173 too.
   - Services & hours also has the "Deposit and cancellation" card (fixed or percent, free-cancel window, keep or credit on late cancel) and a pencil to rename staff (the signup owner starts as their username).
-  - Apply CreditNote at checkout if time allows.
+  - [x] Credit at checkout (27th): `bookings/credit.py` `use_credit()` runs inside the booking transaction, oldest note first, splitting a note when only part is needed. `Booking.due_now` = deposit − credit_applied is what STK Push and Mark paid ask for. Credit covering the whole deposit → confirmed at once, no prompt. `BookingQuerySet.expire()` (used everywhere lapsed holds are expired) and cancelling a pending booking give the credit back. Cancelling a confirmed booking counts paid + credit. `balance_due` = price − deposit.
+  - [x] Landing page redone (27th): honest features only, a "Try a demo booking" link, brand green on the template pages. Vite proxies exactly `/` (`'^/$'`) to Django so landing, booking page and dashboard share :5173.
+  - [x] `.vscode/settings.json` points VS Code at `backend/venv` (it only auto-finds a venv at the workspace root).
   - [x] README rewritten for assessors (run steps, Daraja + tunnel, real-money warning, rules the code keeps).
   - [x] `seed_demo` (26th): adds the **Test booking (KES 1)** service (use it for real-phone payments), a completed and a no-show visit yesterday, and Joy Wairimu today with a no-show badge. Bookings are relative to today, so **run it again on the morning of the 27th**. Test signup businesses (`nails-by-test-*`, `policy-test-*`) were deleted by hand; seed_demo only rebuilds the demo business, so delete any rehearsal signups the same way.
   - Demo script, a rehearsal over the tunnel on the laptop, update the walkthrough artifact.

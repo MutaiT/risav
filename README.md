@@ -24,6 +24,8 @@ The problem it solves: no-shows. A slot is only confirmed once the deposit is pa
 - Choose a service, then a person (skipped when only one person does it), then a day and a free time.
 - Pay the deposit from an M-Pesa prompt on their phone. The page shows a countdown, updates on its own
   when the payment lands, and offers "send the prompt again" or another number if it fails.
+- Credit from an earlier cancellation pays the deposit first. If it covers all of it, the booking is confirmed
+  with nothing to pay.
 - Airtel and Telkom numbers can't get an STK prompt, so they're shown the Paybill number and the booking code instead.
 
 **Business owners** (`/dashboard`)
@@ -81,7 +83,7 @@ around today's date (yesterday's completed and no-show visits, today's and tomor
 
 ```bash
 cd backend && . venv/bin/activate
-python manage.py test               # 77 tests
+python manage.py test               # 83 tests
 ```
 
 Daraja is mocked in the tests, so they run offline.
@@ -138,5 +140,4 @@ CSRF token), `format.js` (KES and dates) and `components/` (booking page steps a
 
 ## Not done yet
 
-Encrypting each business's own Daraja keys (the demo uses the sandbox keys from `.env`), applying credit
-automatically at the next booking, SMS reminders, rescheduling, walk-in entry, and live deployment.
+Encrypting each business's own Daraja keys (the demo uses the sandbox keys from `.env`), SMS reminders, rescheduling, walk-in entry, and live deployment.

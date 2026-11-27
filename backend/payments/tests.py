@@ -10,6 +10,7 @@ from django.test import override_settings
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
+from accounts.models import User
 from bookings.models import Booking, CreditNote, Customer
 from catalog.models import Service
 from scheduling.models import StaffMember, WorkingHours
@@ -218,6 +219,65 @@ class BookingFlowTests(APITestCase):
         first.refresh_from_db()
         self.assertEqual(first.status, 'expired')
         self.assertEqual(CreditNote.objects.get().amount, 500)
+
+    # --- Credit from an earlier cancellation ---
+
+    def give_credit(self, amount, phone=SAFARICOM):
+        customer, _ = Customer.objects.get_or_create(business=self.biz, phone=phone, defaults={'name': 'Joy'})
+        return CreditNote.objects.create(business=self.biz, customer=customer, amount=amount)
+
+    def test_credit_covering_the_deposit_confirms_without_a_prompt(self):
+        note = self.give_credit(500)
+        resp = self.book()
+        self.assertEqual(resp.status_code, 201)
+        self.assertEqual((resp.data['status'], resp.data['credit_applied'], resp.data['due_now']), ('confirmed', 500, 0))
+        self.stk_push.assert_not_called()
+        note.refresh_from_db()
+        self.assertEqual(note.used_on, Booking.objects.get())
+
+    def test_part_credit_prompts_for_the_rest(self):
+        self.give_credit(200)
+        resp = self.book()
+        self.assertEqual((resp.data['status'], resp.data['due_now']), ('pending_payment', 300))
+        self.assertEqual(self.stk_push.call_args.args[1], 300)
+
+        self.callback(Payment.objects.get(), amount=300)
+        booking = Booking.objects.get()
+        self.assertEqual(booking.status, 'confirmed')
+        self.assertEqual(booking.balance_due, 1000)  # 1500 price - 500 deposit (200 credit + 300 M-Pesa)
+
+    def test_bigger_credit_is_split_and_the_rest_kept(self):
+        self.give_credit(800)
+        self.book()
+        notes = sorted((n.amount, n.used_on is None) for n in CreditNote.objects.all())
+        self.assertEqual(notes, [(300, True), (500, False)])
+
+    def test_lapsed_hold_gives_credit_back(self):
+        note = self.give_credit(200)
+        ref = self.book().data['ref']
+        self.stk_query.return_value = None
+        Booking.objects.update(hold_expires_at=timezone.now() - timedelta(seconds=1))
+        self.assertEqual(self.client.get(f'/api/public/bookings/{ref}/status/').data['status'], 'expired')
+        note.refresh_from_db()
+        self.assertIsNone(note.used_on)
+        self.assertEqual(Booking.objects.get().credit_applied, 0)
+
+    def test_credit_from_another_business_is_not_used(self):
+        other, _ = make_business('other')
+        customer = Customer.objects.create(business=other, name='Joy', phone=SAFARICOM)
+        CreditNote.objects.create(business=other, customer=customer, amount=500)
+        self.assertEqual(self.book().data['due_now'], 500)
+
+    def test_cancelling_a_credit_booking_returns_paid_and_credit(self):
+        self.give_credit(200)
+        self.book()
+        self.callback(Payment.objects.get(), amount=300)
+        booking = Booking.objects.get()
+        self.client.force_login(User.objects.get(business=self.biz))
+        resp = self.client.post(f'/api/bookings/{booking.pk}/cancel/', {'by': 'business'}, format='json')
+        self.assertEqual(resp.status_code, 200)
+        # The new credit is the whole deposit: 300 by M-Pesa plus the 200 credit it used
+        self.assertEqual(CreditNote.objects.filter(used_on__isnull=True).get().amount, 500)
 
     # --- Status poll and retry ---
 
