@@ -13,6 +13,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
+      // Exactly "/" is Django's landing page (a regex, so it doesn't catch every path)
+      '^/$': django,
       '/api': django,
       '/admin': django,
       '/login': django,

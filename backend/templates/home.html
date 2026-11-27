@@ -1,26 +1,134 @@
 {% extends 'base.html' %}
 {% block title %}No more no-shows{% endblock %}
 {% block content %}
-<section class="container py-5">
-    <div class="row align-items-center g-5">
-        <div class="col-lg-6">
-            <h1 class="display-5 fw-bold">Clients pay a deposit to book. No more no-shows.</h1>
-            <p class="lead text-secondary mt-3">Share one booking link. Clients pick a time and pay the deposit by M-Pesa
-                straight to your Paybill or Till. If they cancel early, the deposit becomes credit for next time.</p>
-            <div class="d-flex gap-2 mt-4">
-                <a href="{% url 'signup' %}" class="btn btn-success btn-lg px-4">Start free</a>
-                <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-4">Log in</a>
+
+{# HERO #}
+<section class="hero border-bottom">
+    <div class="container py-5">
+        <div class="row align-items-center g-5 py-lg-4">
+            <div class="col-lg-6">
+                <span class="badge rounded-pill bg-brand-soft text-brand px-3 py-2 mb-3">For salons, braiders, lash and nail artists</span>
+                <h1 class="display-5 fw-bold">Clients pay a deposit to book. No more noNo more no-shows.</h1>#8209;shows.</h1>
+                <p class="lead text-secondary mt-3">
+                    Share one booking link. Clients pick a time and pay the deposit by M-Pesa, straight to your
+                    own Paybill or Till. If they cancel early, the deposit becomes credit for next time.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a href="{% url 'signup' %}" class="btn btn-brand btn-lg px-4">Create your booking link</a>
+                    {# The booking page is the React app, served on the same address through Vite #}
+                    <a href="/b/demo-braids-studio" class="btn btn-outline-secondary btn-lg px-4">
+                        <i class="bi bi-phone me-1"></i>Try a demo booking
+                    </a>
+                </div>
+                <p class="small text-secondary mt-3 mb-0">Free to start. No card needed. Set up in about five minutes.</p>
             </div>
-            <p class="small text-secondary mt-3">Free up to 15 bookings a month. No card needed.</p>
-        </div>
-        <div class="col-lg-6">
-            <div class="row g-3">
-                <div class="col-sm-6"><div class="card p-3 h-100"><i class="bi bi-phone fs-3 text-success"></i><h2 class="h6 mt-2">M-Pesa prompt</h2><p class="small text-secondary mb-0">The deposit request pops up on the client's phone.</p></div></div>
-                <div class="col-sm-6"><div class="card p-3 h-100"><i class="bi bi-bank fs-3 text-success"></i><h2 class="h6 mt-2">Paid to you directly</h2><p class="small text-secondary mb-0">Money goes to your own Paybill or Till, not to us.</p></div></div>
-                <div class="col-sm-6"><div class="card p-3 h-100"><i class="bi bi-arrow-repeat fs-3 text-success"></i><h2 class="h6 mt-2">Deposit becomes credit</h2><p class="small text-secondary mb-0">Early cancellations keep the money with you as credit.</p></div></div>
-                <div class="col-sm-6"><div class="card p-3 h-100"><i class="bi bi-graph-up fs-3 text-success"></i><h2 class="h6 mt-2">Money saved report</h2><p class="small text-secondary mb-0">See what deposits protected you from each month.</p></div></div>
+
+            {# What the client sees after tapping "Pay deposit" #}
+            <div class="col-lg-6" aria-hidden="true">
+                <div class="phone">
+                    <div class="phone-bar"></div>
+                    <div class="p-4">
+                        <p class="small text-secondary mb-1">Demo Braids Studio</p>
+                        <h2 class="h5 fw-bold mb-3">Knotless braids, medium</h2>
+                        <p class="small mb-1"><i class="bi bi-calendar3 me-2 text-brand"></i>Saturday, 09:00</p>
+                        <p class="small mb-3"><i class="bi bi-person me-2 text-brand"></i>with Wanjiru</p>
+                        <div class="d-flex justify-content-between small total pt-2"><span>Price</span><span>KES 4,500</span></div>
+                        <div class="d-flex justify-content-between fw-bold mb-3"><span>Deposit now</span><span class="text-brand">KES 500</span></div>
+                        <div class="rounded-3 bg-brand-soft p-3 text-center">
+                            <div class="spinner-border spinner-border-sm text-brand mb-2" role="status"></div>
+                            <p class="small fw-semibold mb-0">Check your phone</p>
+                            <p class="small text-secondary mb-0">Enter your M-Pesa PIN to confirm</p>
+                        </div>
+                        <p class="small text-secondary text-center mt-3 mb-0">Slot held for 9:42</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </section>
+
+{# HOW IT WORKS #}
+<section class="container py-5">
+    <h2 class="h3 fw-bold text-center mb-2">How it works</h2>
+    <p class="text-secondary text-center mb-5">Three steps, and the deposit is already in your M-Pesa.</p>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <span class="step-no mb-3">1</span>
+                <h3 class="h6 fw-bold">Add your services and hours</h3>
+                <p class="small text-secondary mb-0">Prices, how long each takes, who does it and when they work. Choose a fixed or percentage deposit.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <span class="step-no mb-3">2</span>
+                <h3 class="h6 fw-bold">Share your booking link</h3>
+                <p class="small text-secondary mb-0">Put it in your Instagram bio or WhatsApp status. Clients only see times that are really free.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 h-100">
+                <span class="step-no mb-3">3</span>
+                <h3 class="h6 fw-bold">Clients pay, the slot is theirs</h3>
+                <p class="small text-secondary mb-0">An M-Pesa prompt pops up on their phone. Once they pay, the booking appears on your dashboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# FEATURES #}
+<section class="bg-white border-top border-bottom">
+    <div class="container py-5">
+        <h2 class="h3 fw-bold text-center mb-5">Built for how you already get paid</h2>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-4">
+                <span class="icon-tile mb-2"><i class="bi bi-bank"></i></span>
+                <h3 class="h6 fw-bold">Paid to you directly</h3>
+                <p class="small text-secondary mb-0">Deposits go to your own Paybill or Till. We never hold your money.</p>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <span class="icon-tile mb-2"><i class="bi bi-phone-vibrate"></i></span>
+                <h3 class="h6 fw-bold">M-Pesa prompt, no typing</h3>
+                <p class="small text-secondary mb-0">Clients just enter their PIN. Airtel numbers get Paybill instructions instead.</p>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <span class="icon-tile mb-2"><i class="bi bi-calendar2-x"></i></span>
+                <h3 class="h6 fw-bold">No double-booking</h3>
+                <p class="small text-secondary mb-0">Two clients can never get the same time, even if they tap at the same second.</p>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <span class="icon-tile mb-2"><i class="bi bi-arrow-repeat"></i></span>
+                <h3 class="h6 fw-bold">Cancel early, keep credit</h3>
+                <p class="small text-secondary mb-0">You set the cancellation window. Early cancellations become credit for next time.</p>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <span class="icon-tile mb-2"><i class="bi bi-person-x"></i></span>
+                <h3 class="h6 fw-bold">No-shows on record</h3>
+                <p class="small text-secondary mb-0">Mark a no-show and keep the deposit. Repeat no-shows are flagged next time they book.</p>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <span class="icon-tile mb-2"><i class="bi bi-people"></i></span>
+                <h3 class="h6 fw-bold">Solo or a whole team</h3>
+                <p class="small text-secondary mb-0">Each person has their own services and hours. Clients can pick someone or take anyone free.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# WHO IT'S FOR + CALL TO ACTION #}
+<section class="container py-5 text-center">
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+        <span class="who-chip">Braiders</span>
+        <span class="who-chip">Salons</span>
+        <span class="who-chip">Lash artists</span>
+        <span class="who-chip">Nail techs</span>
+        <span class="who-chip">Makeup artists</span>
+        <span class="who-chip">Barbers</span>
+        <span class="who-chip">Photographers</span>
+    </div>
+    <h2 class="h3 fw-bold">Stop losing afternoons to clients who don't come.</h2>
+    <p class="text-secondary mb-4">Your booking link is ready as soon as you sign up.</p>
+    <a href="{% url 'signup' %}" class="btn btn-brand btn-lg px-4">Create your booking link</a>
+</section>
+
 {% endblock %}

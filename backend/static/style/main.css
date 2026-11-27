@@ -1,3 +1,32 @@
-/* Our styles, loaded after Bootstrap */
+/* Our styles, loaded after Bootstrap. Same brand green as the React app (frontend/src/index.css). */
+:root { --brand: #1f7a46; --brand-dark: #17603a; --brand-soft: #e3f1e8; }
+
 .card { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); border-radius: .75rem; }
 code { word-break: break-all; }
+
+.text-brand { color: var(--brand) !important; }
+.bg-brand-soft { background: var(--brand-soft); }
+.btn-brand {
+    --bs-btn-color: #fff; --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--brand-dark); --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--brand-dark); --bs-btn-active-border-color: var(--brand-dark);
+}
+
+/* Landing page */
+.hero { background: linear-gradient(180deg, #fff 0%, var(--brand-soft) 100%); }
+.icon-tile {
+    width: 44px; height: 44px; border-radius: .6rem; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--brand-soft); color: var(--brand); font-size: 1.3rem;
+}
+.step-no {
+    width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--brand); color: #fff; font-weight: 700;
+}
+/* A drawing of the phone pay screen, made from plain HTML */
+.phone {
+    max-width: 300px; margin: 0 auto; border: 10px solid #1d2420; border-radius: 2rem; background: #fff;
+    box-shadow: 0 20px 40px rgba(23, 96, 58, .18); overflow: hidden;
+}
+.phone-bar { height: 22px; background: #1d2420; }
+.phone .total { border-top: 1px dashed #d6ded8; }
+.who-chip { background: #fff; border: 1px solid #d6ded8; border-radius: 2rem; padding: .35rem .9rem; font-size: .9rem; }

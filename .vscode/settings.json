@@ -1,0 +1,5 @@
+{
+    // The venv lives in backend/, not the project root, so VS Code won't find it on its own.
+    "python.defaultInterpreterPath": "${workspaceFolder}/backend/venv/bin/python",
+    "python.terminal.activateEnvironment": true
+}
