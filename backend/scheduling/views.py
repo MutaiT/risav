@@ -38,7 +38,6 @@ def staff_detail(request, pk):
         serializer.save()
         return Response(serializer.data)
 
-    # DELETE: keep people who have bookings, just hide them from the booking page.
     if member.bookings.exists():
         member.is_active = False
         member.save(update_fields=['is_active'])
@@ -63,7 +62,6 @@ def hours_list(request, staff_pk):
 @api_view(['PATCH', 'DELETE'])
 @permission_classes([IsBusinessOwner])
 def hours_detail(request, pk):
-    # Working hours have no business field, so check it through the staff member.
     block = get_object_or_404(WorkingHours, pk=pk, staff__business=request.user.business)
 
     if request.method == 'PATCH':

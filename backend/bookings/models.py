@@ -9,12 +9,10 @@ ACTIVE_STATUSES = ['pending_payment', 'confirmed']
 
 
 def new_public_ref():
-    """Random, unguessable reference used in public URLs (customers never see the pk)."""
     return secrets.token_urlsafe(8)
 
 
 class Customer(models.Model):
-    """A person who books. Belongs to one business, so no-show history stays private to it."""
 
     business = models.ForeignKey('tenants.Business', on_delete=models.CASCADE, related_name='customers')
     name = models.CharField(max_length=100)
@@ -39,20 +37,13 @@ class Customer(models.Model):
 
 class BookingQuerySet(models.QuerySet):
     def active(self, now=None):
-        """Bookings that take up time: confirmed, or still inside their payment hold.
-
-        A pending booking whose hold has run out counts as free straight away,
-        so the calendar is right even before the expire_holds command runs.
-        """
         now = now or timezone.now()
         return self.filter(Q(status='confirmed') | Q(status='pending_payment', hold_expires_at__gt=now))
 
     def lapsed_holds(self, now=None):
-        """Pending bookings whose payment hold has run out."""
         return self.filter(status='pending_payment', hold_expires_at__lte=now or timezone.now())
 
     def expire(self):
-        """Mark these bookings expired and give back any credit they were using."""
         ids = list(self.values_list('pk', flat=True))
         if not ids:
             return 0
@@ -91,7 +82,6 @@ class Booking(models.Model):
     total_price = models.PositiveIntegerField(help_text='KES')
     deposit_amount = models.PositiveIntegerField(help_text='KES, 0 for walk-ins without deposit')
     credit_applied = models.PositiveIntegerField(default=0, help_text='KES of credit used')
-    # The rules the customer agreed to, copied from DepositPolicy at booking time.
     policy_snapshot = models.JSONField(default=dict)
     hold_expires_at = models.DateTimeField(null=True, blank=True)
     public_ref = models.CharField(max_length=16, unique=True, default=new_public_ref, editable=False)
@@ -104,9 +94,6 @@ class Booking(models.Model):
     class Meta:
         ordering = ['start']
         constraints = [
-            # Last line of defence against double-booking (SQLite supports partial indexes).
-            # The overlap check in the booking code catches partial overlaps; this catches
-            # two bookings at the exact same start for the same person.
             models.UniqueConstraint(
                 fields=['staff', 'start'],
                 condition=Q(status__in=ACTIVE_STATUSES),
@@ -121,33 +108,26 @@ class Booking(models.Model):
 
     @property
     def code(self):
-        """Friendly code for people, e.g. 42 -> BK-0042. Also the Paybill account number."""
         return f'BK-{self.pk:04d}' if self.pk else 'BK-new'
 
     @property
     def due_now(self):
-        """What the customer still has to send by M-Pesa: the deposit minus any credit used."""
         return self.deposit_amount - self.credit_applied
 
     @property
     def balance_due(self):
-        # Credit counts as part of the deposit, so the balance is the same either way.
         return self.total_price - self.deposit_amount
 
     def amount_paid(self):
         return sum(p.amount for p in self.payments.filter(status='success'))
 
     def deposit_on_cancel(self, by, now=None):
-        """'credit' or 'kept': what happens to the paid deposit when this booking is cancelled.
-
-        Uses policy_snapshot (the rules the customer agreed to), not today's policy.
-        """
         if by == 'business':
-            return 'credit'  # not the customer's fault
+            return 'credit'
         now = now or timezone.now()
         window = timedelta(hours=self.policy_snapshot.get('cancel_window_hours', 24))
         if self.start - now >= window:
-            return 'credit'  # cancelled early enough
+            return 'credit'
         return 'credit' if self.policy_snapshot.get('late_cancel_rule') == 'credit' else 'kept'
 
     def __str__(self):
@@ -155,10 +135,6 @@ class Booking(models.Model):
 
 
 class CreditNote(models.Model):
-    """A deposit kept by the business that the customer can use next time.
-
-    The platform never holds money, so instead of refunds we give credit.
-    """
 
     business = models.ForeignKey('tenants.Business', on_delete=models.CASCADE, related_name='credits')
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='credits')

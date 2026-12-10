@@ -1,13 +1,9 @@
-// Small helpers for talking to the Django API.
-// Django needs the CSRF token on POST requests from a logged-in user.
-// It lives in the "csrftoken" cookie; we send it back in the X-CSRFToken header.
-
 function getCookie(name) {
     const match = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
     return match ? decodeURIComponent(match[2]) : '';
 }
 
-// Turn a DRF error response into one readable sentence.
+
 function errorMessage(data, status) {
     if (data && data.detail) return data.detail;
     if (data && typeof data === 'object') {
@@ -33,7 +29,7 @@ export function apiGet(url) {
     return request(url);
 }
 
-// POST, PATCH and DELETE change data, so they carry the CSRF token
+
 function send(method, url, body) {
     return request(url, {
         method,

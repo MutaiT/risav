@@ -29,7 +29,7 @@ function DetailsForm({ slug, business, service, slot, staffName, onBooked, onSlo
             onBooked(booking);
         } catch (err) {
             setError(err.message);
-            setSlotTaken(err.status === 409);   // someone else just booked this time
+            setSlotTaken(err.status === 409);
             setSending(false);
         }
     };

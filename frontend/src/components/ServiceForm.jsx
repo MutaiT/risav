@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-// Add a new service, or edit one when `service` is given.
+
 function ServiceForm({ service, onSave, onCancel }) {
 
     const [formData, setFormData] = useState({
@@ -24,7 +24,7 @@ function ServiceForm({ service, onSave, onCancel }) {
             name: formData.name,
             duration_min: Number(formData.duration_min),
             price: Number(formData.price),
-            // Empty means "use the business's deposit policy"
+
             deposit_override: formData.deposit_override === '' ? null : Number(formData.deposit_override),
             buffer_min: Number(formData.buffer_min),
         });

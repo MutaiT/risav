@@ -1,5 +1,3 @@
-"""Booking + M-Pesa flow. Safaricom is never called: DarajaClient methods are mocked."""
-
 import base64
 import itertools
 from datetime import datetime, time, timedelta
@@ -48,7 +46,7 @@ class DarajaClientTests(APITestCase):
         self.assertEqual(self.client_.stk_push(SAFARICOM, 500, 'BK-0001', 'https://x/cb/'), 'ws_CO_1')
         self.client_.stk_push(SAFARICOM, 500, 'BK-0001', 'https://x/cb/')
 
-        self.assertEqual(get.call_count, 1)  # second push reused the cached token
+        self.assertEqual(get.call_count, 1)
         body = post.call_args.kwargs['json']
         expected = base64.b64encode(f'174379passkey{body["Timestamp"]}'.encode()).decode()
         self.assertEqual(body['Password'], expected)
@@ -69,7 +67,6 @@ class DarajaClientTests(APITestCase):
         get.return_value = fake_response(200, {'access_token': 'tok'})
         post.return_value = fake_response(500, {'errorCode': '500.001.1001', 'errorMessage': 'The transaction is being processed'})
         self.assertIsNone(self.client_.stk_query('ws_CO_1'))
-        # Seen in the real sandbox on 26 Nov: "still processing" sent as result code 4999
         post.return_value = fake_response(200, {'ResponseCode': '0', 'ResultCode': '4999',
                                                 'ResultDesc': 'The transaction is still under processing'})
         self.assertIsNone(self.client_.stk_query('ws_CO_1'))
@@ -85,16 +82,15 @@ class DarajaClientTests(APITestCase):
 @override_settings(**DARAJA_SETTINGS)
 class BookingFlowTests(APITestCase):
     def setUp(self):
-        self.biz, _ = make_business('glam')  # default policy: KES 500 fixed deposit
+        self.biz, _ = make_business('glam')
         self.service = Service.objects.create(business=self.biz, name='Cut', duration_min=60, price=1500, buffer_min=15)
         self.staff = StaffMember.objects.create(business=self.biz, name='Amina')
         self.staff.services.add(self.service)
         today = timezone.localdate()
-        self.day = today + timedelta(days=(7 - today.weekday()) % 7 or 7)  # next Monday
+        self.day = today + timedelta(days=(7 - today.weekday()) % 7 or 7)
         WorkingHours.objects.create(staff=self.staff, weekday=0, start_time=time(9), end_time=time(17))
         self.start = datetime.combine(self.day, time(10), tzinfo=timezone.get_current_timezone())
 
-        # Safaricom gives every prompt its own CheckoutRequestID: ws_CO_1, ws_CO_2, ...
         ids = itertools.count(1)
         push = patch.object(DarajaClient, 'stk_push', side_effect=lambda *a, **kw: f'ws_CO_{next(ids)}')
         query = patch.object(DarajaClient, 'stk_query', return_value=(0, 'The service request is processed successfully.'))
@@ -121,7 +117,6 @@ class BookingFlowTests(APITestCase):
             ]}
         return self.client.post(f'/api/payments/callback/{token or payment.callback_token}/', body, format='json')
 
-    # --- Creating the booking ---
 
     def test_booking_holds_slot_and_sends_prompt(self):
         resp = self.book()
@@ -131,7 +126,7 @@ class BookingFlowTests(APITestCase):
         self.assertGreater(resp.data['seconds_left'], 9 * 60)
 
         booking = Booking.objects.get()
-        self.assertEqual(booking.customer.phone, SAFARICOM)  # normalised
+        self.assertEqual(booking.customer.phone, SAFARICOM)
         self.assertEqual(booking.policy_snapshot['deposit_value'], 500)
         payment = Payment.objects.get()
         self.assertEqual(payment.checkout_request_id, 'ws_CO_1')
@@ -148,7 +143,7 @@ class BookingFlowTests(APITestCase):
     def test_lapsed_hold_is_replaced(self):
         self.book()
         Booking.objects.update(hold_expires_at=timezone.now() - timedelta(minutes=1))
-        resp = self.book(phone='0711 111 111')  # same start time
+        resp = self.book(phone='0711 111 111')
         self.assertEqual(resp.status_code, 201)
         self.assertEqual(sorted(Booking.objects.values_list('status', flat=True)), ['expired', 'pending_payment'])
 
@@ -170,18 +165,17 @@ class BookingFlowTests(APITestCase):
         self.assertEqual(resp.data['payment'], {'status': 'failed', 'message': 'Could not reach M-Pesa. Try again.'})
         self.assertEqual(resp.data['status'], 'pending_payment')
 
-    # --- Callback ---
 
     def test_paid_callback_confirms_once(self):
         self.book()
         payment = Payment.objects.get()
         self.assertEqual(self.callback(payment).status_code, 200)
-        self.assertEqual(self.callback(payment).status_code, 200)  # Safaricom sent it twice
+        self.assertEqual(self.callback(payment).status_code, 200)
 
         payment.refresh_from_db()
         self.assertEqual((payment.status, payment.mpesa_receipt), ('success', 'TKR123ABC'))
         self.assertEqual(Booking.objects.get().status, 'confirmed')
-        self.stk_query.assert_called_with(payment.checkout_request_id)  # double-checked with Safaricom
+        self.stk_query.assert_called_with(payment.checkout_request_id)
 
     def test_unknown_token_still_200_and_changes_nothing(self):
         self.book()
@@ -212,7 +206,7 @@ class BookingFlowTests(APITestCase):
         self.book()
         first = Booking.objects.get()
         Booking.objects.update(hold_expires_at=timezone.now() - timedelta(minutes=1))
-        self.book(phone='0711 111 111')  # someone else takes the freed slot
+        self.book(phone='0711 111 111')
         Booking.objects.exclude(pk=first.pk).update(status='confirmed')
 
         self.callback(Payment.objects.get(booking=first))
@@ -220,7 +214,6 @@ class BookingFlowTests(APITestCase):
         self.assertEqual(first.status, 'expired')
         self.assertEqual(CreditNote.objects.get().amount, 500)
 
-    # --- Credit from an earlier cancellation ---
 
     def give_credit(self, amount, phone=SAFARICOM):
         customer, _ = Customer.objects.get_or_create(business=self.biz, phone=phone, defaults={'name': 'Joy'})
@@ -244,7 +237,7 @@ class BookingFlowTests(APITestCase):
         self.callback(Payment.objects.get(), amount=300)
         booking = Booking.objects.get()
         self.assertEqual(booking.status, 'confirmed')
-        self.assertEqual(booking.balance_due, 1000)  # 1500 price - 500 deposit (200 credit + 300 M-Pesa)
+        self.assertEqual(booking.balance_due, 1000)
 
     def test_bigger_credit_is_split_and_the_rest_kept(self):
         self.give_credit(800)
@@ -276,10 +269,8 @@ class BookingFlowTests(APITestCase):
         self.client.force_login(User.objects.get(business=self.biz))
         resp = self.client.post(f'/api/bookings/{booking.pk}/cancel/', {'by': 'business'}, format='json')
         self.assertEqual(resp.status_code, 200)
-        # The new credit is the whole deposit: 300 by M-Pesa plus the 200 credit it used
         self.assertEqual(CreditNote.objects.filter(used_on__isnull=True).get().amount, 500)
 
-    # --- Status poll and retry ---
 
     def test_status_asks_daraja_when_callback_is_late(self):
         ref = self.book().data['ref']
@@ -290,7 +281,7 @@ class BookingFlowTests(APITestCase):
 
     def test_status_shows_expired_after_hold(self):
         ref = self.book().data['ref']
-        self.stk_query.return_value = None  # customer never answered
+        self.stk_query.return_value = None
         Booking.objects.update(hold_expires_at=timezone.now() - timedelta(seconds=1))
         self.assertEqual(self.client.get(f'/api/public/bookings/{ref}/status/').data['status'], 'expired')
 
@@ -300,7 +291,7 @@ class BookingFlowTests(APITestCase):
     def test_retry_waits_then_sends_new_prompt(self):
         ref = self.book().data['ref']
         resp = self.client.post(f'/api/public/bookings/{ref}/retry/', {}, format='json')
-        self.assertEqual(resp.status_code, 409)  # first prompt is too recent
+        self.assertEqual(resp.status_code, 409)
 
         self.stk_query.return_value = (1032, 'Request cancelled by user')
         Payment.objects.update(created_at=timezone.now() - timedelta(minutes=1))

@@ -13,19 +13,18 @@ function PaymentStatus({ initialBooking, onStartOver }) {
 
     const waiting = booking.status === 'pending_payment';
 
-    // Ask the server for the latest status every 3 seconds while we wait.
-    // The server also checks with Safaricom if the M-Pesa callback is late.
+
     useEffect(() => {
         if (!waiting) return;
         const timer = setInterval(() => {
             apiGet(`/api/public/bookings/${booking.ref}/status/`)
                 .then(setBooking)
-                .catch(() => {});   // a missed poll is fine; the next one will try again
+                .catch(() => {});
         }, POLL_EVERY_MS);
         return () => clearInterval(timer);
     }, [booking.ref, waiting]);
 
-    // Tick once a second for the countdown
+
     useEffect(() => {
         if (!waiting) return;
         const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -79,7 +78,7 @@ function PaymentStatus({ initialBooking, onStartOver }) {
                 </div>
             )}
 
-            {/* Prompt sent: waiting for the customer to enter their PIN */}
+
             {payment?.status === 'pending' && (
                 <div className="card summary-card text-center mb-3">
                     <div className="card-body py-4">
@@ -137,7 +136,7 @@ function RetryForm({ booking, onSent }) {
         setError('');
         setSending(true);
         try {
-            // Empty phone = send again to the same number
+
             onSent(await apiPost(`/api/public/bookings/${booking.ref}/retry/`, phone ? { phone } : {}));
         } catch (err) {
             setError(err.message);

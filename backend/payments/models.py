@@ -4,8 +4,6 @@ from django.db import models
 
 
 def new_callback_token():
-    """Secret part of the Daraja callback URL. Daraja doesn't sign callbacks,
-    so an unknown token is rejected before anything else is checked."""
     return secrets.token_urlsafe(32)
 
 
@@ -28,7 +26,6 @@ class Payment(models.Model):
     phone = models.CharField(max_length=12, blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
 
-    # Daraja fields
     checkout_request_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
     callback_token = models.CharField(max_length=64, unique=True, default=new_callback_token, editable=False)
     mpesa_receipt = models.CharField(max_length=20, unique=True, null=True, blank=True)

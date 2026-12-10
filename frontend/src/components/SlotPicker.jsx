@@ -7,7 +7,7 @@ const DAYS_AHEAD = 14;
 
 function SlotPicker({ slug, service, staffChoice, onSelect }) {
 
-    // The next 14 days, starting today
+
     const days = Array.from({ length: DAYS_AHEAD }, (_, i) => {
         const day = new Date();
         day.setDate(day.getDate() + i);
@@ -15,7 +15,7 @@ function SlotPicker({ slug, service, staffChoice, onSelect }) {
     });
 
     const [selectedDay, setSelectedDay] = useState(isoDay(days[0]));
-    // Slots we've already loaded, by day, so going back to a day is instant
+
     const [slotsByDay, setSlotsByDay] = useState({});
 
     useEffect(() => {

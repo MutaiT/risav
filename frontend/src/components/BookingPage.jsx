@@ -9,8 +9,7 @@ import DetailsForm from './DetailsForm';
 import PaymentStatus from './PaymentStatus';
 import StepSummary from './StepSummary';
 
-// The customer goes through these steps in order.
-// "pay" shows the M-Pesa prompt status until the booking is confirmed.
+
 function BookingPage({ slug }) {
 
     const [business, setBusiness] = useState(null);
@@ -18,11 +17,11 @@ function BookingPage({ slug }) {
 
     const [step, setStep] = useState('service');
     const [service, setService] = useState(null);
-    const [staffChoice, setStaffChoice] = useState('any');   // 'any' or a staff id
-    const [slot, setSlot] = useState(null);                  // { start, time, staff }
-    const [booking, setBooking] = useState(null);            // what the API returns after booking
+    const [staffChoice, setStaffChoice] = useState('any');
+    const [slot, setSlot] = useState(null);
+    const [booking, setBooking] = useState(null);
 
-    // Load the business, its services and staff once
+
     useEffect(() => {
         apiGet(`/api/public/${slug}/`)
             .then(setBusiness)
@@ -59,7 +58,7 @@ function BookingPage({ slug }) {
         setService(chosen);
         setSlot(null);
         const eligible = business.staff.filter((member) => member.services.includes(chosen.id));
-        // One person does this service: no need to ask who
+
         if (eligible.length === 1) {
             setStaffChoice(eligible[0].id);
             setStep('time');

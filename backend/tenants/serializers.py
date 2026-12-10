@@ -11,7 +11,6 @@ class DepositPolicySerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         deposit_type = attrs.get('deposit_type', getattr(self.instance, 'deposit_type', 'fixed'))
         value = attrs.get('deposit_value', getattr(self.instance, 'deposit_value', 0))
-        # A zero deposit would let people book for free, which is the problem we're solving.
         if value < 1:
             raise serializers.ValidationError({'deposit_value': 'The deposit must be at least 1.'})
         if deposit_type == 'percent' and value > 100:

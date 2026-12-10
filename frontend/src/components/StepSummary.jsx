@@ -1,6 +1,6 @@
 import { duration, longDateTime } from '../format';
 
-// Shows the choices made so far. Each row has a "Change" link back to its step.
+
 function StepSummary({ service, staffLabel, showStaff, slot, onChange }) {
 
     if (!service) return null;

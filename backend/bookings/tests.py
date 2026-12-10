@@ -28,8 +28,8 @@ class PhoneTests(TestCase):
 
     def test_airtel_flagged(self):
         self.assertTrue(can_receive_stk('254712345678'))
-        self.assertFalse(can_receive_stk('254733123456'))   # Airtel
-        self.assertFalse(can_receive_stk('254100123456'))   # Airtel 010x
+        self.assertFalse(can_receive_stk('254733123456'))
+        self.assertFalse(can_receive_stk('254100123456'))
 
 
 class BookingRulesTests(TestCase):
@@ -51,11 +51,9 @@ class BookingRulesTests(TestCase):
 
     def test_overlap_detected_including_buffer(self):
         self.make(self.start)
-        # Starts during the 15-minute buffer after the first booking
         new_start = self.start + timedelta(minutes=70)
         clash = Booking.objects.overlapping(self.staff, new_start, new_start + timedelta(minutes=75))
         self.assertTrue(clash.exists())
-        # Starts after the buffer: free
         later = self.start + timedelta(minutes=75)
         self.assertFalse(Booking.objects.overlapping(self.staff, later, later + timedelta(minutes=75)).exists())
 
@@ -74,7 +72,7 @@ class BookingRulesTests(TestCase):
 
     def test_cancelled_booking_does_not_block_same_start(self):
         self.make(self.start, status='cancelled')
-        self.make(self.start)  # no error
+        self.make(self.start)
 
     def test_code_and_deposit(self):
         b = self.make(self.start)
@@ -84,7 +82,6 @@ class BookingRulesTests(TestCase):
 
 
 class PublicApiTests(TestCase):
-    """The booking page endpoints: no login needed."""
 
     def setUp(self):
         self.biz, _ = make_business('glam')
@@ -124,8 +121,8 @@ class PublicApiTests(TestCase):
             status='confirmed', total_price=1000, deposit_amount=500,
         )
         slots = {s['time']: s['staff'] for s in self.slots().json()['slots']}
-        self.assertEqual(slots['09:00'], self.zawadi.id)   # Amina is busy, Zawadi is free
-        self.assertEqual(slots['10:00'], self.amina.id)    # both free: first by name
+        self.assertEqual(slots['09:00'], self.zawadi.id)
+        self.assertEqual(slots['10:00'], self.amina.id)
 
     def test_one_staff_member(self):
         times = [s['time'] for s in self.slots(staff=self.zawadi.id).json()['slots']]
@@ -142,7 +139,6 @@ class PublicApiTests(TestCase):
 
 
 class OwnerBookingTests(TestCase):
-    """Dashboard list and the complete / no-show / cancel / mark-paid buttons."""
 
     def setUp(self):
         self.biz, self.owner = make_business('glam')
@@ -170,7 +166,7 @@ class OwnerBookingTests(TestCase):
 
     def test_list_for_today(self):
         self.make(0)
-        self.make(0, status='expired', paid=False)  # hidden
+        self.make(0, status='expired', paid=False)
         resp = self.client.get('/api/bookings/')
         self.assertEqual(resp.status_code, 200)
         rows = resp.json()['bookings']
@@ -185,7 +181,6 @@ class OwnerBookingTests(TestCase):
         self.assertEqual(hold.status, 'expired')
         rows = self.client.get('/api/bookings/?include_expired=1').json()['bookings']
         self.assertEqual([r['status'] for r in rows], ['expired'])
-        # A late Paybill payment can still be recorded
         self.assertEqual(self.post(hold, 'mark-paid', {'method': 'cash'}).json()['booking']['status'], 'confirmed')
 
     def test_staff_role_can_run_bookings(self):
@@ -222,7 +217,6 @@ class OwnerBookingTests(TestCase):
         self.assertEqual(self.customer.credit_balance(), 500)
 
     def test_late_cancel_follows_snapshot_not_current_policy(self):
-        # The policy changed to "credit" after booking; the customer agreed to "forfeit".
         self.biz.policy.late_cancel_rule = 'credit'
         self.biz.policy.save()
         resp = self.post(self.make(2, late_rule='forfeit'), 'cancel')

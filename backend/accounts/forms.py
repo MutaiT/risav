@@ -7,7 +7,6 @@ from .models import User
 
 
 class SignupForm(UserCreationForm):
-    """Creates the owner's login and their business in one step."""
 
     business_name = forms.CharField(
         max_length=120, label='Business name',
@@ -29,7 +28,6 @@ class SignupForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['email'].required = True
-        # Bootstrap classes on the password fields that UserCreationForm adds
         for name in ['password1', 'password2']:
             self.fields[name].widget.attrs['class'] = 'form-control'
 

@@ -4,10 +4,7 @@ import Home from './components/Home';
 
 function App() {
 
-    // A very small "router" that looks at the address bar:
-    //   /b/<slug>   a business's public booking page
-    //   /dashboard        the owner's bookings (needs login)
-    //   /dashboard/setup  services, staff and working hours
+
     const path = window.location.pathname;
     const bookingMatch = path.match(/^\/b\/([\w-]+)\/?$/);
 

@@ -2,10 +2,6 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 
 class IsBusinessOwner(BasePermission):
-    """Logged in and linked to a business. Staff may read; only owners may change things.
-
-    Platform admins have no business, so they get 403 here and use /admin/ instead.
-    """
 
     message = 'Only the business owner can do this.'
 
@@ -19,7 +15,6 @@ class IsBusinessOwner(BasePermission):
 
 
 class IsBusinessMember(BasePermission):
-    """Owner or staff of a business. Used for day-to-day booking work."""
 
     message = 'This account is not linked to a business.'
 

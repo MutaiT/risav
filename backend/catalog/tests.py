@@ -16,13 +16,12 @@ class ServiceApiTests(APITestCase):
 
     def test_owner_creates_service_for_own_business(self):
         self.client.force_login(self.owner_a)
-        # A business id in the body is ignored; the login decides.
         resp = self.client.post('/api/services/', {
             'name': 'Lashes', 'duration_min': 90, 'price': 2500, 'business': self.biz_b.id,
         }, format='json')
         self.assertEqual(resp.status_code, 201)
         self.assertEqual(Service.objects.get(pk=resp.data['id']).business, self.biz_a)
-        self.assertEqual(resp.data['deposit'], 500)  # from the default policy
+        self.assertEqual(resp.data['deposit'], 500)
 
     def test_list_shows_only_own_services(self):
         Service.objects.create(business=self.biz_b, name='Nails', duration_min=60, price=1000)

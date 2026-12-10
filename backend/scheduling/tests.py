@@ -58,7 +58,6 @@ class StaffApiTests(APITestCase):
 class SlotTests(APITestCase):
     def setUp(self):
         self.biz, _ = make_business('salon')
-        # 60 minutes plus 15 minutes clean-up
         self.service = Service.objects.create(business=self.biz, name='Cut', duration_min=60, price=1000, buffer_min=15)
         self.staff = StaffMember.objects.create(business=self.biz, name='Amina')
         self.staff.services.add(self.service)
@@ -81,16 +80,14 @@ class SlotTests(APITestCase):
         return [s.strftime('%H:%M') for s in free_starts(self.staff, self.service, self.day)]
 
     def test_empty_day_fills_half_hour_grid(self):
-        # Last start is 11:00 because the appointment must end by 12:00.
         self.assertEqual(self.times(), ['09:00', '09:30', '10:00', '10:30', '11:00'])
 
     def test_booking_and_its_buffer_are_blocked(self):
-        self.book(self.at(9))  # busy 09:00 to 10:15 including clean-up
+        self.book(self.at(9))
         self.assertEqual(self.times(), ['10:30', '11:00'])
 
     def test_new_slot_buffer_cannot_run_into_next_booking(self):
         self.book(self.at(11))
-        # 10:00 would end 11:00 but its clean-up runs to 11:15, so it is not offered.
         self.assertEqual(self.times(), ['09:00', '09:30'])
 
     def test_expired_hold_is_free_live_hold_is_not(self):

@@ -1,7 +1,6 @@
 import { kes } from '../format';
 
-// Manual payment: M-Pesa menu > Lipa na M-Pesa > Paybill.
-// The booking code is the account number, so the owner can match the payment.
+
 function PaybillBox({ paybill, amount }) {
 
     return (

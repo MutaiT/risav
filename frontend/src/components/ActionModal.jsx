@@ -2,8 +2,7 @@ import { useState } from 'react';
 
 import { kes } from '../format';
 
-// A Bootstrap-styled modal controlled by React (no Bootstrap JavaScript needed).
-// Used for the two actions that need a choice first: cancel and mark paid.
+
 function ActionModal({ action, onConfirm, onClose }) {
 
     const { kind, booking } = action;

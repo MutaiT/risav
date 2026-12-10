@@ -2,11 +2,11 @@ import { useState } from 'react';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-// One staff member: which services they do, and their working hours.
+
 function StaffCard({ member, services, canEdit, onRename, onSetServices, onAddHours, onAddWeek, onDeleteHours }) {
 
     const [block, setBlock] = useState({ weekday: 0, start_time: '08:00', end_time: '18:00' });
-    const [newName, setNewName] = useState(null);   // null = not renaming
+    const [newName, setNewName] = useState(null);
 
     const handleRename = async (e) => {
         e.preventDefault();
@@ -26,7 +26,7 @@ function StaffCard({ member, services, canEdit, onRename, onSetServices, onAddHo
         onAddHours({ ...block, weekday: Number(block.weekday) });
     };
 
-    // The quickest way to get a new person bookable: Monday to Saturday, 08:00 to 18:00
+
     const addUsualWeek = () => {
         onAddWeek([0, 1, 2, 3, 4, 5].map((weekday) => ({ weekday, start_time: '08:00', end_time: '18:00' })));
     };
@@ -35,7 +35,7 @@ function StaffCard({ member, services, canEdit, onRename, onSetServices, onAddHo
         <div className="card dashboard-card h-100">
             <div className="card-body p-4">
 
-                {/* The owner starts as their username, so let them put their real name */}
+
                 {newName === null ? (
                     <h6 className="fw-bold mb-3 d-flex align-items-center">
                         <i className="bi bi-person-circle me-2 text-brand fs-5"></i>

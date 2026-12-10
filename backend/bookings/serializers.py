@@ -14,8 +14,6 @@ from .phone import normalize_phone
 MAX_DAYS_AHEAD = 60
 
 
-# --- Public booking page (no login). Only show what a customer needs. ---
-
 class PublicServiceSerializer(serializers.ModelSerializer):
     deposit = serializers.SerializerMethodField()
 
@@ -55,7 +53,6 @@ class PublicBusinessSerializer(serializers.ModelSerializer):
         return PublicStaffSerializer(staff, many=True).data
 
     def get_policy(self, obj):
-        # Shown before paying, so the customer knows the cancellation rules.
         return {
             'cancel_window_hours': obj.policy.cancel_window_hours,
             'late_cancel_rule': obj.policy.get_late_cancel_rule_display(),
@@ -63,7 +60,6 @@ class PublicBusinessSerializer(serializers.ModelSerializer):
 
 
 class SlotQuerySerializer(serializers.Serializer):
-    """Checks the ?service=&staff=&date= query string."""
 
     service = serializers.IntegerField()
     staff = serializers.IntegerField(required=False)
@@ -79,7 +75,6 @@ class SlotQuerySerializer(serializers.Serializer):
 
 
 class BookingRequestSerializer(serializers.Serializer):
-    """What the customer sends from the booking page."""
 
     service = serializers.IntegerField()
     staff = serializers.IntegerField()
@@ -94,8 +89,6 @@ class BookingRequestSerializer(serializers.Serializer):
         except ValueError as exc:
             raise serializers.ValidationError(str(exc))
 
-
-# --- Owner dashboard ---
 
 class OwnerBookingSerializer(serializers.ModelSerializer):
     code = serializers.CharField(read_only=True)
@@ -115,8 +108,6 @@ class OwnerBookingSerializer(serializers.ModelSerializer):
                   'total_price', 'deposit_amount', 'credit_applied', 'paid', 'balance_due']
 
     def get_paid(self, obj):
-        # paid_total is added by the list view with one query (annotate), not one per row.
-        # The database sum is None when there are no payments yet.
         return getattr(obj, 'paid_total', None) or 0
 
 

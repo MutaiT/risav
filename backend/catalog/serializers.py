@@ -4,7 +4,6 @@ from .models import Service
 
 
 class ServiceSerializer(serializers.ModelSerializer):
-    # Worked out from the override or the business policy, so the owner sees the real number.
     deposit = serializers.SerializerMethodField()
 
     class Meta:
@@ -21,7 +20,6 @@ class ServiceSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        # On PATCH a field may be missing, so fall back to the saved value.
         price = attrs.get('price', getattr(self.instance, 'price', None))
         override = attrs.get('deposit_override', getattr(self.instance, 'deposit_override', None))
         if override and price is not None and override > price:

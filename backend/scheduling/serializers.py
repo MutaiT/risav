@@ -13,7 +13,6 @@ class WorkingHoursSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         start = attrs.get('start_time', getattr(self.instance, 'start_time', None))
         end = attrs.get('end_time', getattr(self.instance, 'end_time', None))
-        # Checked here so the owner gets a clear message instead of a database error.
         if start and end and end <= start:
             raise serializers.ValidationError({'end_time': 'Must be after the start time.'})
         return attrs
@@ -29,8 +28,6 @@ class StaffSerializer(serializers.ModelSerializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Only this business's services can be picked, so another
-        # business's service id is rejected as "does not exist".
         business = self.context.get('business')
         if business is not None:
             self.fields['services'].child_relation.queryset = Service.objects.filter(business=business)

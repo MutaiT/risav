@@ -2,8 +2,7 @@ import { useState } from 'react';
 
 import { kes } from '../format';
 
-// The business's deposit and cancellation rules.
-// A change only applies to new bookings: each booking keeps a copy of the rules it was made under.
+
 function PolicyCard({ policy, canEdit, onSave }) {
 
     const [formData, setFormData] = useState({ ...policy });
@@ -28,7 +27,7 @@ function PolicyCard({ policy, canEdit, onSave }) {
 
     const percent = formData.deposit_type === 'percent';
 
-    // The rules in one sentence, the way a customer will read them
+
     const deposit = percent ? `${formData.deposit_value || 0}% of the price` : kes(Number(formData.deposit_value) || 0);
 
     return (

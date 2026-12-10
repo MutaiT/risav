@@ -2,10 +2,8 @@ from django.db import models
 
 
 class StaffMember(models.Model):
-    """A person whose time can be booked. A solo artist is one staff member."""
 
     business = models.ForeignKey('tenants.Business', on_delete=models.CASCADE, related_name='staff')
-    # Optional login for staff who use the dashboard.
     user = models.OneToOneField(
         'accounts.User', on_delete=models.SET_NULL, null=True, blank=True, related_name='staff_profile',
     )
@@ -21,7 +19,6 @@ class StaffMember(models.Model):
 
 
 class WorkingHours(models.Model):
-    """One working block on one weekday, e.g. Monday 08:00 to 18:00."""
 
     WEEKDAY_CHOICES = [
         (0, 'Monday'), (1, 'Tuesday'), (2, 'Wednesday'), (3, 'Thursday'),

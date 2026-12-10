@@ -7,14 +7,14 @@ import StatCard from './StatCard';
 import BookingTable from './BookingTable';
 import ActionModal from './ActionModal';
 
-const REFRESH_EVERY_MS = 15000;   // new online bookings show up without reloading
+const REFRESH_EVERY_MS = 15000;
 
 function BookingsView({ me }) {
 
     const [day, setDay] = useState(() => new Date());
     const [bookings, setBookings] = useState(null);
-    const [message, setMessage] = useState(null);   // { type: 'success' | 'danger', text }
-    const [action, setAction] = useState(null);     // { kind: 'cancel' | 'mark-paid', booking }
+    const [message, setMessage] = useState(null);
+    const [action, setAction] = useState(null);
     const [showExpired, setShowExpired] = useState(false);
 
     const dayString = isoDay(day);
@@ -26,14 +26,14 @@ function BookingsView({ me }) {
             .catch((error) => setMessage({ type: 'danger', text: error.message }));
     }, [dayString, showExpired]);
 
-    // Load the day's bookings, and refresh them every 15 seconds
+
     useEffect(() => {
         loadBookings();
         const timer = setInterval(loadBookings, REFRESH_EVERY_MS);
         return () => clearInterval(timer);
     }, [loadBookings]);
 
-    // Run a booking action (complete, no-show, cancel, mark-paid) and show the server's message
+
     const runAction = async (booking, kind, body = {}) => {
         try {
             const result = await apiPost(`/api/bookings/${booking.id}/${kind}/`, body);
@@ -56,7 +56,7 @@ function BookingsView({ me }) {
         goToDay(next);
     };
 
-    // Numbers for the stat cards, from the day's bookings
+
     const list = bookings || [];
     const active = list.filter((b) => b.status !== 'cancelled' && b.status !== 'expired');
     const depositsPaid = list.reduce((sum, b) => sum + b.paid, 0);

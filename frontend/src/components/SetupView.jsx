@@ -6,20 +6,19 @@ import ServiceForm from './ServiceForm';
 import ServiceTable from './ServiceTable';
 import StaffCard from './StaffCard';
 
-// Everything a new business needs before customers can book:
-// services, the people who do them, and when those people work.
+
 function SetupView({ me }) {
 
     const [services, setServices] = useState(null);
     const [staff, setStaff] = useState(null);
     const [policy, setPolicy] = useState(null);
-    const [tab, setTab] = useState('services');         // 'services' | 'staff' | 'policy'
-    const [message, setMessage] = useState(null);       // { type, text }
-    const [editing, setEditing] = useState(null);       // the service being edited, or null
+    const [tab, setTab] = useState('services');
+    const [message, setMessage] = useState(null);
+    const [editing, setEditing] = useState(null);
     const [showServiceForm, setShowServiceForm] = useState(false);
     const [newStaffName, setNewStaffName] = useState('');
 
-    // Staff accounts can look but not change anything (the API enforces this too)
+
     const canEdit = me.role === 'owner';
 
     const load = useCallback(() => {
@@ -36,11 +35,11 @@ function SetupView({ me }) {
         load();
     }, [load]);
 
-    // Every change goes through here: call the API, show the result, reload the lists
+
     const save = async (promise, successText) => {
         try {
             await promise;
-            await load();   // reload first, so the message appears with the new numbers
+            await load();
             setMessage({ type: 'success', text: successText });
             return true;
         } catch (error) {
@@ -238,7 +237,7 @@ function SetupView({ me }) {
                 </>
             )}
 
-            {/* TAB 3: DEPOSIT & CANCELLATION RULES */}
+
             {tab === 'policy' && (
                 <PolicyCard
                     policy={policy}

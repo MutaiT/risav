@@ -5,15 +5,13 @@ import Sidebar from './Sidebar';
 import BookingsView from './BookingsView';
 import SetupView from './SetupView';
 
-// The owner's area. Checks who is logged in, then shows the sidebar and one page:
-//   page="bookings"  /dashboard        the day's bookings
-//   page="setup"     /dashboard/setup  services, staff and working hours
+
 function Dashboard({ page }) {
 
     const [me, setMe] = useState(null);
     const [error, setError] = useState('');
 
-    // A 403 means not logged in: go to Django's login page.
+
     useEffect(() => {
         apiGet('/api/me/')
             .then(setMe)
@@ -24,7 +22,7 @@ function Dashboard({ page }) {
     }, []);
 
     const logout = async () => {
-        // Django's logout needs a POST with the CSRF token
+
         await apiPost('/logout/').catch(() => {});
         window.location.href = '/login/';
     };
@@ -52,12 +50,12 @@ function Dashboard({ page }) {
         <div className="container-fluid">
             <div className="row">
 
-                {/* SIDEBAR */}
+
                 <div className="col-md-3 col-lg-2 p-0">
                     <Sidebar business={me.business} page={page} onLogout={logout} />
                 </div>
 
-                {/* MAIN CONTENT */}
+
                 <div className="col-md-9 col-lg-10 main-content">
                     <div className="dashboard-shell">
                         {page === 'setup' ? <SetupView me={me} /> : <BookingsView me={me} />}

@@ -2,7 +2,6 @@ from django.db import models
 
 
 class Business(models.Model):
-    """One salon, studio or artist using the app. Every other table points here."""
 
     PLAN_CHOICES = [
         ('free', 'Free'),
@@ -10,7 +9,6 @@ class Business(models.Model):
     ]
 
     name = models.CharField(max_length=120)
-    # Used in the public booking link, e.g. /b/glam-by-wanjiku
     slug = models.SlugField(max_length=60, unique=True)
     phone = models.CharField(max_length=15, help_text='2547XXXXXXXX')
     location = models.CharField(max_length=160, blank=True)
@@ -27,7 +25,6 @@ class Business(models.Model):
 
 
 class DepositPolicy(models.Model):
-    """The business's rules. A copy is saved on every booking (policy_snapshot)."""
 
     DEPOSIT_TYPE_CHOICES = [
         ('fixed', 'Fixed amount (KES)'),
@@ -51,12 +48,11 @@ class DepositPolicy(models.Model):
         return f'Policy for {self.business}'
 
     def deposit_for(self, price):
-        """Deposit in whole shillings for a service price."""
         if self.deposit_type == 'percent':
             amount = price * self.deposit_value // 100
         else:
             amount = self.deposit_value
-        return max(1, min(amount, price))  # never more than the price, never 0
+        return max(1, min(amount, price))
 
     def as_snapshot(self):
         return {
@@ -68,11 +64,6 @@ class DepositPolicy(models.Model):
 
 
 class DarajaCredential(models.Model):
-    """The business's own Daraja app, so deposits go straight to their Paybill or Till.
-
-    TODO (day 13): encrypt consumer_key, consumer_secret and passkey with Fernet.
-    Until then the demo uses the sandbox keys from .env.
-    """
 
     SHORTCODE_TYPE_CHOICES = [
         ('paybill', 'Paybill'),

@@ -10,20 +10,13 @@ from .services import mark_failed, mark_paid, receipt_from_callback
 
 logger = logging.getLogger(__name__)
 
-# Safaricom only needs to know we received it. Anything else makes it retry.
 ACCEPTED = {'ResultCode': 0, 'ResultDesc': 'Accepted'}
 
 
 @api_view(['POST'])
-@authentication_classes([])   # Safaricom has no session or CSRF token
+@authentication_classes([])
 @permission_classes([AllowAny])
 def stk_callback(request, token):
-    """Safaricom posts the result of an M-Pesa prompt here.
-
-    Callbacks are not signed, so nothing in the body is trusted until checked:
-    the secret token in the URL, the CheckoutRequestID, the amount, and finally
-    an STK Query straight to Safaricom. We always answer 200.
-    """
     payment = Payment.objects.filter(callback_token=token).first()
     if payment is None:
         logger.warning('Callback with unknown token')
@@ -57,12 +50,10 @@ def stk_callback(request, token):
         logger.warning('Callback amount %s does not match payment %s (KES %s)', amount, payment.pk, payment.amount)
         return Response(ACCEPTED)
 
-    # Last check: ask Safaricom ourselves before treating the booking as paid.
     try:
         result = DarajaClient.from_settings().stk_query(checkout_id)
     except DarajaError:
         result = None
     if result and result[0] == 0:
         mark_paid(payment, details.get('MpesaReceiptNumber'))
-    # Otherwise it stays pending; the customer's status poll asks Safaricom again.
     return Response(ACCEPTED)

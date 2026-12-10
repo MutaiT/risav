@@ -8,7 +8,6 @@ urlpatterns = [
     path('public/<slug:slug>/bookings/', views.public_create_booking, name='public-create-booking'),
     path('public/bookings/<str:ref>/status/', views.public_booking_status, name='public-booking-status'),
     path('public/bookings/<str:ref>/retry/', views.public_retry_payment, name='public-retry-payment'),
-    # Owner dashboard
     path('bookings/', views.owner_bookings, name='owner-bookings'),
     path('bookings/<int:pk>/complete/', views.owner_complete, name='owner-complete'),
     path('bookings/<int:pk>/no-show/', views.owner_no_show, name='owner-no-show'),

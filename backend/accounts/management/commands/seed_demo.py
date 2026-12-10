@@ -1,9 +1,3 @@
-"""python manage.py seed_demo
-
-Creates a demo business you can log in to: username demo, password demo-pass-2026.
-Safe to run again: it deletes and recreates the demo business.
-"""
-
 from datetime import datetime, time, timedelta
 
 from django.core.management.base import BaseCommand
@@ -26,7 +20,6 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        # Bookings protect their service, staff and customer (and payments protect bookings), so they go first.
         Payment.objects.filter(business__slug='demo-braids-studio').delete()
         Booking.objects.filter(business__slug='demo-braids-studio').delete()
         Business.objects.filter(slug='demo-braids-studio').delete()
@@ -46,7 +39,6 @@ class Command(BaseCommand):
             Service.objects.create(business=biz, name='Cornrows', duration_min=120, price=1500, buffer_min=10),
             Service.objects.create(business=biz, name='Classic lash extensions', duration_min=90, price=2500,
                                    deposit_override=800, buffer_min=10),
-            # Sandbox STK Push takes real money from a real phone, so the live demo pays with this one.
             Service.objects.create(business=biz, name='Test booking (KES 1)', duration_min=15, price=1),
         ]
 
@@ -56,20 +48,17 @@ class Command(BaseCommand):
         wanjiru.services.add(services[3])
         akinyi.services.set(services)
         for staff in [wanjiru, akinyi]:
-            for day in range(6):  # Monday to Saturday
+            for day in range(6):
                 WorkingHours.objects.create(staff=staff, weekday=day, start_time=time(8), end_time=time(18))
 
-        # A few bookings so the dashboard isn't empty
         tz = timezone.get_current_timezone()
         today = timezone.localdate()
         customers = [
             Customer.objects.create(business=biz, name='Mercy Njeri', phone='254712345678'),
             Customer.objects.create(business=biz, name='Faith Otieno', phone='254798765432'),
             Customer.objects.create(business=biz, name='Brian Kiprop', phone='254110123456'),
-            # Missed an appointment yesterday, so the dashboard shows her no-show badge today.
             Customer.objects.create(business=biz, name='Joy Wairimu', phone='254722000111', no_show_count=1),
         ]
-        # (customer, service, staff, days from today, time, status)
         plan = [
             (customers[0], services[1], wanjiru, -1, time(10), 'completed'),
             (customers[3], services[1], akinyi, -1, time(11), 'no_show'),
@@ -87,7 +76,6 @@ class Command(BaseCommand):
                 status=status, total_price=service.price, deposit_amount=service.deposit_amount(),
                 policy_snapshot=biz.policy.as_snapshot(),
             )
-            # Every one of these paid its deposit, so record it like a real M-Pesa payment.
             Payment.objects.create(
                 business=biz, booking=booking, method='stk', amount=booking.deposit_amount,
                 phone=customer.phone, status='success', result_code=0, result_desc='Paid',

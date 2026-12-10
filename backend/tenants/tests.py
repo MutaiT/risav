@@ -27,7 +27,6 @@ class DepositPolicyApiTests(APITestCase):
         self.assertEqual(resp.status_code, 200)
         self.biz.policy.refresh_from_db()
         self.assertEqual(self.biz.policy.deposit_for(2000), 600)
-        # The other business is untouched
         self.other_biz.policy.refresh_from_db()
         self.assertEqual(self.other_biz.policy.deposit_type, 'fixed')
 

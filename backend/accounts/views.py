@@ -19,14 +19,12 @@ from .forms import SignupForm
 
 
 def public_booking_link(request, slug):
-    """Build the customer-facing booking URL, using PUBLIC_BASE_URL in production."""
     if settings.PUBLIC_BASE_URL:
         return f"{settings.PUBLIC_BASE_URL.rstrip('/')}/b/{slug}"
     return request.build_absolute_uri(f'/b/{slug}')
 
 
 def unique_slug(name):
-    """glam-by-wanjiku, or glam-by-wanjiku-2 if that is taken."""
     base = slugify(name)[:50] or 'business'
     slug, n = base, 2
     while Business.objects.filter(slug=slug).exists():
@@ -44,7 +42,6 @@ def signup(request):
     if request.method == 'POST':
         form = SignupForm(request.POST)
         if form.is_valid():
-            # All or nothing: never a user without a business
             with transaction.atomic():
                 business = Business.objects.create(
                     name=form.cleaned_data['business_name'],
@@ -57,7 +54,6 @@ def signup(request):
                 user.role = 'owner'
                 user.phone = form.cleaned_data['phone']
                 user.save()
-                # A solo artist is their own first staff member
                 StaffMember.objects.create(business=business, user=user, name=user.get_full_name() or user.username)
             login(request, user)
             messages.success(request, f'Welcome! {business.name} is set up.')
@@ -69,9 +65,8 @@ def signup(request):
 
 @login_required
 def dashboard(request):
-    """Placeholder until the React dashboard (week 2)."""
     business = request.user.business
-    if business is None:  # platform admin
+    if business is None:
         return redirect('admin:index')
     today = timezone.localdate()
     bookings_today = (
@@ -90,13 +85,10 @@ def dashboard(request):
     return render(request, 'accounts/dashboard.html', context)
 
 
-# --- Small API endpoints for the React app ---
-
 @api_view(['GET'])
 @permission_classes([AllowAny])
 @ensure_csrf_cookie
 def api_csrf(request):
-    """Sets the csrftoken cookie. React reads it and sends it back as the X-CSRFToken header."""
     return Response({'detail': 'CSRF cookie set'})
 
 
@@ -104,7 +96,6 @@ def api_csrf(request):
 @permission_classes([IsAuthenticated])
 @ensure_csrf_cookie
 def api_me(request):
-    """Who is logged in. React calls this first; a 403 means "go to /login/"."""
     user = request.user
     business = user.business
     return Response({
