@@ -34,7 +34,7 @@ function Dashboard({ page }) {
             <div className="py-5 text-center">
                 {error
                     ? <div className="alert alert-danger d-inline-block">{error}</div>
-                    : <div className="spinner-border text-success" role="status"></div>}
+                    : <div className="spinner-border text-brand" role="status"></div>}
             </div>
         );
     }
@@ -59,7 +59,9 @@ function Dashboard({ page }) {
 
                 {/* MAIN CONTENT */}
                 <div className="col-md-9 col-lg-10 main-content">
-                    {page === 'setup' ? <SetupView me={me} /> : <BookingsView me={me} />}
+                    <div className="dashboard-shell">
+                        {page === 'setup' ? <SetupView me={me} /> : <BookingsView me={me} />}
+                    </div>
                 </div>
 
             </div>

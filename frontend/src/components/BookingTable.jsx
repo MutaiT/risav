@@ -1,19 +1,19 @@
 import { kes } from '../format';
 
-const STATUS_COLORS = {
-    pending_payment: 'warning',
-    confirmed: 'success',
-    completed: 'secondary',
-    cancelled: 'light',
-    no_show: 'danger',
-    expired: 'light',
+const STATUS_STYLES = {
+    pending_payment: 'bg-warning-subtle text-warning-emphasis',
+    confirmed: 'bg-success-subtle text-success',
+    completed: 'bg-secondary-subtle text-secondary',
+    cancelled: 'bg-light text-muted border',
+    no_show: 'bg-danger-subtle text-danger',
+    expired: 'bg-light text-muted border',
 };
 
 function BookingTable({ bookings, showExpired, onToggleExpired, onComplete, onNoShow, onCancel, onMarkPaid }) {
 
     return (
         <div className="card table-card">
-            <div className="card-body">
+            <div className="card-body p-4">
 
                 <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                     <div>
@@ -30,7 +30,7 @@ function BookingTable({ bookings, showExpired, onToggleExpired, onComplete, onNo
 
                 {bookings === null && (
                     <div className="text-center py-4">
-                        <div className="spinner-border spinner-border-sm text-success" role="status"></div>
+                        <div className="spinner-border spinner-border-sm text-brand" role="status"></div>
                     </div>
                 )}
 
@@ -81,7 +81,7 @@ function BookingRow({ booking, onComplete, onNoShow, onCancel, onMarkPaid }) {
     const start = new Date(booking.start);
     const time = start.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit', hour12: false });
     const started = start <= new Date();
-    const color = STATUS_COLORS[booking.status] || 'light';
+    const badgeStyle = STATUS_STYLES[booking.status] || 'bg-light text-muted';
 
     return (
         <tr>
@@ -90,7 +90,7 @@ function BookingRow({ booking, onComplete, onNoShow, onCancel, onMarkPaid }) {
             <td>
                 {booking.customer}
                 {booking.no_show_count > 0 && (
-                    <span className="badge text-bg-danger ms-2" title="Missed appointments before">
+                    <span className="badge rounded-pill bg-danger-subtle text-danger fw-medium ms-2" title="Missed appointments before">
                         {booking.no_show_count} no-show{booking.no_show_count > 1 ? 's' : ''}
                     </span>
                 )}
@@ -103,7 +103,7 @@ function BookingRow({ booking, onComplete, onNoShow, onCancel, onMarkPaid }) {
             </td>
 
             <td>
-                <span className={`badge text-bg-${color}`}>{booking.status_label}</span>
+                <span className={`badge rounded-pill fw-medium px-2 py-1 ${badgeStyle}`}>{booking.status_label}</span>
             </td>
 
             <td className="text-end text-nowrap">

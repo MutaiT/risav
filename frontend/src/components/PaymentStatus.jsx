@@ -83,7 +83,7 @@ function PaymentStatus({ initialBooking, onStartOver }) {
             {payment?.status === 'pending' && (
                 <div className="card summary-card text-center mb-3">
                     <div className="card-body py-4">
-                        <div className="spinner-border text-success mb-3" role="status"></div>
+                        <div className="spinner-border text-brand mb-3" role="status"></div>
                         <h3 className="h5">Check your phone</h3>
                         <p className="mb-0 text-muted">
                             Enter your M-Pesa PIN to pay {kes(booking.due_now)} to {booking.business}.

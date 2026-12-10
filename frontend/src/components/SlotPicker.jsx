@@ -54,7 +54,7 @@ function SlotPicker({ slug, service, staffChoice, onSelect }) {
 
             {!current && (
                 <div className="text-center py-4">
-                    <div className="spinner-border spinner-border-sm text-success" role="status"></div>
+                    <div className="spinner-border spinner-border-sm text-brand" role="status"></div>
                 </div>
             )}
 

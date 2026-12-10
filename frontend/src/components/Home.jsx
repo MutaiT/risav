@@ -1,13 +1,13 @@
+import BrandLogo from './BrandLogo';
+
 function Home() {
 
     return (
         <div className="booking-shell py-5 text-center">
 
-            <div className="brand-mark mx-auto mb-3">
-                <i className="bi bi-calendar2-check"></i>
+            <div className="mb-3">
+                <BrandLogo showTagline />
             </div>
-
-            <h1 className="h3 fw-bold">BookPesa</h1>
 
             <p className="text-muted">
                 Booking links with M-Pesa deposits for salons, braiders, lash and nail artists and photographers.

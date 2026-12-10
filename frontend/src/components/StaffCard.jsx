@@ -33,12 +33,12 @@ function StaffCard({ member, services, canEdit, onRename, onSetServices, onAddHo
 
     return (
         <div className="card dashboard-card h-100">
-            <div className="card-body">
+            <div className="card-body p-4">
 
                 {/* The owner starts as their username, so let them put their real name */}
                 {newName === null ? (
                     <h6 className="fw-bold mb-3 d-flex align-items-center">
-                        <i className="bi bi-person-circle me-2 text-brand"></i>
+                        <i className="bi bi-person-circle me-2 text-brand fs-5"></i>
                         {member.name}
                         {canEdit && (
                             <button type="button" className="btn btn-sm btn-link text-muted p-0 ms-2"
@@ -60,39 +60,41 @@ function StaffCard({ member, services, canEdit, onRename, onSetServices, onAddHo
                 )}
 
                 {/* Services this person does */}
-                <p className="small text-muted mb-1">Does these services</p>
-                <div className="d-flex flex-wrap gap-2 mb-3">
-                    {services.filter((s) => s.is_active).map((service) => (
-                        <div key={service.id} className="form-check form-check-inline me-0">
-                            <input className="form-check-input" type="checkbox" id={`svc-${member.id}-${service.id}`}
-                                   disabled={!canEdit}
-                                   checked={member.services.includes(service.id)}
-                                   onChange={() => toggleService(service.id)} />
-                            <label className="form-check-label small" htmlFor={`svc-${member.id}-${service.id}`}>
+                <p className="small text-muted fw-medium mb-2">Services</p>
+                <div className="d-flex flex-wrap gap-2 mb-4">
+                    {services.filter((s) => s.is_active).map((service) => {
+                        const checked = member.services.includes(service.id);
+                        return (
+                            <label key={service.id} className={`service-chip ${checked ? 'checked' : ''}`}
+                                   htmlFor={`svc-${member.id}-${service.id}`}>
+                                <input className="form-check-input m-0" type="checkbox" id={`svc-${member.id}-${service.id}`}
+                                       disabled={!canEdit}
+                                       checked={checked}
+                                       onChange={() => toggleService(service.id)} />
                                 {service.name}
                             </label>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
 
                 {/* Working hours */}
-                <p className="small text-muted mb-1">Working hours</p>
+                <p className="small text-muted fw-medium mb-2">Working hours</p>
                 {member.hours.length === 0 && (
-                    <p className="small mb-2">
+                    <p className="small text-muted mb-3">
                         No hours yet, so customers can't book {member.name}.
                         {canEdit && (
                             <button type="button" className="btn btn-link btn-sm p-0 ms-1 align-baseline" onClick={addUsualWeek}>
-                                Add Monday to Saturday, 08:00 to 18:00
+                                Add Mon–Sat, 08:00–18:00
                             </button>
                         )}
                     </p>
                 )}
-                <ul className="list-unstyled small mb-2">
+                <ul className="list-unstyled small mb-3">
                     {member.hours.map((hours) => (
-                        <li key={hours.id} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                        <li key={hours.id} className="d-flex justify-content-between align-items-center py-2 border-bottom">
                             <span>
                                 <strong className="d-inline-block hours-day">{WEEKDAYS[hours.weekday]}</strong>
-                                {hours.start_time.slice(0, 5)} to {hours.end_time.slice(0, 5)}
+                                {hours.start_time.slice(0, 5)} – {hours.end_time.slice(0, 5)}
                             </span>
                             {canEdit && (
                                 <button type="button" className="btn btn-sm btn-link text-danger p-0"
@@ -106,14 +108,14 @@ function StaffCard({ member, services, canEdit, onRename, onSetServices, onAddHo
                 </ul>
 
                 {canEdit && (
-                    <form className="d-flex flex-wrap gap-2 align-items-center" onSubmit={handleAdd}>
+                    <form className="d-flex flex-wrap gap-2 align-items-center pt-1" onSubmit={handleAdd}>
                         <select className="form-select form-select-sm w-auto" aria-label="Day"
                                 value={block.weekday} onChange={(e) => setBlock({ ...block, weekday: e.target.value })}>
                             {WEEKDAYS.map((day, i) => <option key={day} value={i}>{day}</option>)}
                         </select>
                         <input type="time" className="form-control form-control-sm w-auto" aria-label="Start"
                                value={block.start_time} onChange={(e) => setBlock({ ...block, start_time: e.target.value })} />
-                        <span className="small">to</span>
+                        <span className="small text-muted">to</span>
                         <input type="time" className="form-control form-control-sm w-auto" aria-label="End"
                                value={block.end_time} onChange={(e) => setBlock({ ...block, end_time: e.target.value })} />
                         <button type="submit" className="btn btn-sm btn-outline-secondary">Add hours</button>

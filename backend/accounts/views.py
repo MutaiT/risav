@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -15,6 +16,13 @@ from scheduling.models import StaffMember
 from tenants.models import Business, DepositPolicy
 
 from .forms import SignupForm
+
+
+def public_booking_link(request, slug):
+    """Build the customer-facing booking URL, using PUBLIC_BASE_URL in production."""
+    if settings.PUBLIC_BASE_URL:
+        return f"{settings.PUBLIC_BASE_URL.rstrip('/')}/b/{slug}"
+    return request.build_absolute_uri(f'/b/{slug}')
 
 
 def unique_slug(name):
@@ -74,7 +82,7 @@ def dashboard(request):
     context = {
         'business': business,
         'bookings_today': bookings_today,
-        'booking_link': request.build_absolute_uri(f'/b/{business.slug}'),
+        'booking_link': public_booking_link(request, business.slug),
         'service_count': business.services.filter(is_active=True).count(),
         'staff_count': business.staff.filter(is_active=True).count(),
         'confirmed_count': Booking.objects.filter(business=business, status='confirmed', start__gte=timezone.now()).count(),
@@ -106,6 +114,6 @@ def api_me(request):
         'business': {
             'name': business.name,
             'slug': business.slug,
-            'booking_link': request.build_absolute_uri(f'/b/{business.slug}'),
+            'booking_link': public_booking_link(request, business.slug),
         } if business else None,
     })

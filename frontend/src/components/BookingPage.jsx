@@ -43,7 +43,7 @@ function BookingPage({ slug }) {
     if (!business) {
         return (
             <div className="booking-shell py-5 text-center">
-                <div className="spinner-border text-success" role="status"></div>
+                <div className="spinner-border text-brand" role="status"></div>
             </div>
         );
     }

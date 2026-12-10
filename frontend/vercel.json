@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "https://risav-api.onrender.com/" },
+    { "source": "/api/:path*", "destination": "https://risav-api.onrender.com/api/:path*" },
+    { "source": "/login", "destination": "https://risav-api.onrender.com/login/" },
+    { "source": "/login/:path*", "destination": "https://risav-api.onrender.com/login/:path*" },
+    { "source": "/logout", "destination": "https://risav-api.onrender.com/logout/" },
+    { "source": "/logout/:path*", "destination": "https://risav-api.onrender.com/logout/:path*" },
+    { "source": "/signup", "destination": "https://risav-api.onrender.com/signup/" },
+    { "source": "/signup/:path*", "destination": "https://risav-api.onrender.com/signup/:path*" },
+    { "source": "/admin", "destination": "https://risav-api.onrender.com/admin/" },
+    { "source": "/admin/:path*", "destination": "https://risav-api.onrender.com/admin/:path*" },
+    { "source": "/static/:path*", "destination": "https://risav-api.onrender.com/static/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

@@ -36,8 +36,8 @@ function ServiceTable({ services, canEdit, onEdit, onToggleActive }) {
                             </td>
                             <td>
                                 {service.is_active
-                                    ? <span className="badge text-bg-success">Shown</span>
-                                    : <span className="badge text-bg-light">Hidden</span>}
+                                    ? <span className="badge rounded-pill bg-success-subtle text-success fw-medium px-2 py-1">Shown</span>
+                                    : <span className="badge rounded-pill bg-secondary-subtle text-secondary fw-medium px-2 py-1">Hidden</span>}
                             </td>
                             {canEdit && (
                                 <td className="text-end text-nowrap">

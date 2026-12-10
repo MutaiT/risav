@@ -12,7 +12,7 @@ from .serializers import ServiceSerializer
 @api_view(['GET', 'POST'])
 @permission_classes([IsBusinessOwner])
 def service_list(request):
-    business = request.user.business
+    business = request.user.business # Data Isolation - Business always comes from request.user.business
     if request.method == 'GET':
         services = Service.objects.filter(business=business).select_related('business__policy')
         return Response(ServiceSerializer(services, many=True).data)
