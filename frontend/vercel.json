@@ -1,6 +1,5 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "https://risav-api.onrender.com/" },
     { "source": "/api/:path*", "destination": "https://risav-api.onrender.com/api/:path*" },
     { "source": "/login", "destination": "https://risav-api.onrender.com/login/" },
     { "source": "/login/:path*", "destination": "https://risav-api.onrender.com/login/:path*" },
