@@ -19,8 +19,11 @@ from .forms import SignupForm
 
 
 def public_booking_link(request, slug):
-    if settings.PUBLIC_BASE_URL:
-        return f"{settings.PUBLIC_BASE_URL.rstrip('/')}/b/{slug}"
+    base = settings.PUBLIC_BASE_URL.rstrip('/')
+    if base in ('https://risav.co.ke', 'http://risav.co.ke'):
+        return f'https://{slug}.risav.co.ke'
+    if base:
+        return f'{base}/b/{slug}'
     return request.build_absolute_uri(f'/b/{slug}')
 
 

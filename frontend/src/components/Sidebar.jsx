@@ -36,7 +36,7 @@ function Sidebar({ business, page, onLogout }) {
             </a>
 
             <div className="sidebar-section-label">Booking link</div>
-            <a href={`/b/${business.slug}`} target="_blank" rel="noreferrer">
+            <a href={business.booking_link} target="_blank" rel="noreferrer">
                 <i className="bi bi-box-arrow-up-right"></i>
                 My booking page
             </a>

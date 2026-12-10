@@ -24,9 +24,9 @@ services:
           name: risav-db
           property: connectionString
       - key: ALLOWED_HOSTS
-        value: risav-api.onrender.com,risav.co.ke,www.risav.co.ke
+        value: risav-api.onrender.com,.risav.co.ke
       - key: CSRF_TRUSTED_ORIGINS
-        value: https://risav.co.ke,https://www.risav.co.ke,https://risav-api.onrender.com
+        value: https://risav.co.ke,https://*.risav.co.ke,https://risav-api.onrender.com
       - key: PUBLIC_BASE_URL
         value: https://risav.co.ke
       - key: DARAJA_ENV
