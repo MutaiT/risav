@@ -10,10 +10,92 @@ body {
 
 
 .booking-shell {
-    max-width: 560px;
+    max-width: 600px;
     margin: 0 auto;
     padding-left: 16px;
     padding-right: 16px;
+}
+
+.booking-card {
+    border: 1px solid #e7e5e4;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(17, 17, 17, 0.05);
+}
+
+.booking-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #f1f0ee;
+}
+
+.booking-progress-step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #a1a1aa;
+}
+
+.booking-progress-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid #d4d4d8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    background: white;
+}
+
+.booking-progress-step.active {
+    color: #111111;
+    font-weight: 600;
+}
+
+.booking-progress-step.active .booking-progress-dot {
+    background: #111111;
+    border-color: #111111;
+    color: white;
+}
+
+.booking-progress-step.done {
+    color: var(--brand);
+}
+
+.booking-progress-step.done .booking-progress-dot {
+    background: var(--brand-soft);
+    border-color: #fecaca;
+    color: var(--brand);
+}
+
+.booking-service-item {
+    width: 100%;
+    padding: 16px 18px;
+    border: 1px solid #e7e5e4;
+    border-radius: 12px;
+    background: white;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.booking-service-item:hover {
+    border-color: #111111;
+    box-shadow: 0 4px 12px rgba(17, 17, 17, 0.06);
+    transform: translateY(-1px);
+}
+
+.booking-powered .risav-mark {
+    width: 22px;
+    height: 22px;
+}
+
+.booking-powered .risav-name {
+    font-size: 1.15rem;
 }
 
 .text-brand {
@@ -49,12 +131,12 @@ body {
     width: 48px;
     height: 48px;
     border-radius: 12px;
-    background: var(--brand);
+    background: #111111;
     color: white;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     font-weight: 700;
     flex-shrink: 0;
 }
@@ -282,6 +364,17 @@ body {
 
 .day-label {
     min-width: 150px;
+}
+
+.day-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    border: 1px solid #e7e5e4;
+    border-radius: 12px;
+    padding: 6px 8px;
+    box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
 }
 
 .table th {

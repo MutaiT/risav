@@ -10,17 +10,17 @@ function ServiceList({ services, onSelect }) {
         <div>
             <h2 className="h6 step-title">Choose a service</h2>
 
-            <div className="list-group">
+            <div className="d-flex flex-column gap-2">
                 {services.map((service) => (
                     <button
                         key={service.id}
                         type="button"
-                        className="list-group-item list-group-item-action py-3"
+                        className="booking-service-item text-start"
                         onClick={() => onSelect(service)}
                     >
-                        <div className="d-flex justify-content-between align-items-start gap-3">
+                        <div className="d-flex justify-content-between align-items-center gap-3">
                             <div>
-                                <div className="fw-semibold">{service.name}</div>
+                                <div className="fw-semibold text-dark">{service.name}</div>
                                 <small className="text-muted">
                                     <i className="bi bi-clock me-1"></i>
                                     {duration(service.duration_min)}
@@ -29,9 +29,12 @@ function ServiceList({ services, onSelect }) {
                                     <div className="small text-muted mt-1">{service.description}</div>
                                 )}
                             </div>
-                            <div className="text-end text-nowrap">
-                                <div className="fw-semibold">{kes(service.price)}</div>
-                                <small className="text-brand">{kes(service.deposit)} deposit</small>
+                            <div className="d-flex align-items-center gap-3">
+                                <div className="text-end text-nowrap">
+                                    <div className="fw-semibold text-dark">{kes(service.price)}</div>
+                                    <small className="text-brand fw-medium">{kes(service.deposit)} deposit</small>
+                                </div>
+                                <i className="bi bi-chevron-right text-muted"></i>
                             </div>
                         </div>
                     </button>

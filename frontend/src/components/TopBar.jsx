@@ -11,18 +11,19 @@ function TopBar({ me, day, onChangeDay, onToday }) {
                 <p className="text-muted mb-0">Welcome back, {me.name}!</p>
             </div>
 
-            {/* Move between days */}
             <div className="d-flex align-items-center gap-2">
-                <button type="button" className="btn btn-light" aria-label="Previous day" onClick={() => onChangeDay(-1)}>
-                    <i className="bi bi-chevron-left"></i>
-                </button>
-                <div className="text-center day-label">
-                    <strong>{isToday ? 'Today' : dayLabel}</strong>
-                    {isToday && <small className="d-block text-muted">{dayLabel}</small>}
+                <div className="day-switcher">
+                    <button type="button" className="btn btn-sm btn-light" aria-label="Previous day" onClick={() => onChangeDay(-1)}>
+                        <i className="bi bi-chevron-left"></i>
+                    </button>
+                    <div className="text-center day-label px-1">
+                        <strong className="small">{isToday ? 'Today' : dayLabel}</strong>
+                        {isToday && <small className="d-block text-muted" style={{ fontSize: '11px' }}>{dayLabel}</small>}
+                    </div>
+                    <button type="button" className="btn btn-sm btn-light" aria-label="Next day" onClick={() => onChangeDay(1)}>
+                        <i className="bi bi-chevron-right"></i>
+                    </button>
                 </div>
-                <button type="button" className="btn btn-light" aria-label="Next day" onClick={() => onChangeDay(1)}>
-                    <i className="bi bi-chevron-right"></i>
-                </button>
                 {!isToday && (
                     <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onToday}>Today</button>
                 )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { apiGet } from '../api';
+import BrandLogo from './BrandLogo';
 import BusinessHeader from './BusinessHeader';
 import ServiceList from './ServiceList';
 import StaffList from './StaffList';
@@ -8,6 +9,20 @@ import SlotPicker from './SlotPicker';
 import DetailsForm from './DetailsForm';
 import PaymentStatus from './PaymentStatus';
 import StepSummary from './StepSummary';
+
+const BOOKING_STEPS = [
+    { key: 'service', label: 'Service' },
+    { key: 'time', label: 'Time' },
+    { key: 'details', label: 'Details' },
+    { key: 'pay', label: 'Pay' },
+];
+
+function stepIndex(step) {
+    if (step === 'service') return 0;
+    if (step === 'staff' || step === 'time') return 1;
+    if (step === 'details') return 2;
+    return 3;
+}
 
 
 function BookingPage({ slug }) {
@@ -91,58 +106,85 @@ function BookingPage({ slug }) {
         setStep('service');
     };
 
+    const currentIdx = stepIndex(step);
+
     return (
-        <div className="booking-shell py-4">
+        <div className="booking-shell py-4 py-md-5">
 
-            <BusinessHeader business={business} />
+            <div className="card booking-card">
+                <div className="card-body p-4 p-md-5">
 
-            {/* What the customer has picked so far, with "Change" links */}
-            {step !== 'pay' && (
-                <StepSummary
-                    service={service}
-                    staffLabel={
-                        // Once a time is picked we know who it's with, even for "anyone"
-                        slot ? staffName(slot.staff)
-                            : staffChoice === 'any' ? 'Anyone available' : staffName(staffChoice)
-                    }
-                    showStaff={staffForService.length > 1 && step !== 'staff'}
-                    slot={slot}
-                    onChange={setStep}
-                />
-            )}
+                    <BusinessHeader business={business} />
 
-            {step === 'service' && (
-                <ServiceList services={business.services} onSelect={handleServiceSelect} />
-            )}
+                    <div className="booking-progress mb-4" aria-label="Booking progress">
+                        {BOOKING_STEPS.map((item, idx) => (
+                            <div
+                                key={item.key}
+                                className={`booking-progress-step ${idx === currentIdx ? 'active' : ''} ${idx < currentIdx ? 'done' : ''}`}
+                            >
+                                <span className="booking-progress-dot">
+                                    {idx < currentIdx ? <i className="bi bi-check2"></i> : idx + 1}
+                                </span>
+                                <span className="booking-progress-label">{item.label}</span>
+                            </div>
+                        ))}
+                    </div>
 
-            {step === 'staff' && (
-                <StaffList staff={staffForService} onSelect={handleStaffSelect} />
-            )}
+                    {step !== 'pay' && (
+                        <StepSummary
+                            service={service}
+                            staffLabel={
+                                slot ? staffName(slot.staff)
+                                    : staffChoice === 'any' ? 'Anyone available' : staffName(staffChoice)
+                            }
+                            showStaff={staffForService.length > 1 && step !== 'staff'}
+                            slot={slot}
+                            onChange={setStep}
+                        />
+                    )}
 
-            {step === 'time' && (
-                <SlotPicker
-                    slug={slug}
-                    service={service}
-                    staffChoice={staffChoice}
-                    onSelect={handleSlotSelect}
-                />
-            )}
+                    {step === 'service' && (
+                        <ServiceList services={business.services} onSelect={handleServiceSelect} />
+                    )}
 
-            {step === 'details' && (
-                <DetailsForm
-                    slug={slug}
-                    business={business}
-                    service={service}
-                    slot={slot}
-                    staffName={staffName(slot.staff)}
-                    onBooked={handleBooked}
-                    onSlotTaken={() => setStep('time')}
-                />
-            )}
+                    {step === 'staff' && (
+                        <StaffList staff={staffForService} onSelect={handleStaffSelect} />
+                    )}
 
-            {step === 'pay' && (
-                <PaymentStatus initialBooking={booking} onStartOver={startOver} />
-            )}
+                    {step === 'time' && (
+                        <SlotPicker
+                            slug={slug}
+                            service={service}
+                            staffChoice={staffChoice}
+                            onSelect={handleSlotSelect}
+                        />
+                    )}
+
+                    {step === 'details' && (
+                        <DetailsForm
+                            slug={slug}
+                            business={business}
+                            service={service}
+                            slot={slot}
+                            staffName={staffName(slot.staff)}
+                            onBooked={handleBooked}
+                            onSlotTaken={() => setStep('time')}
+                        />
+                    )}
+
+                    {step === 'pay' && (
+                        <PaymentStatus initialBooking={booking} onStartOver={startOver} />
+                    )}
+
+                </div>
+            </div>
+
+            <div className="text-center mt-4 booking-powered">
+                <span className="small text-muted me-2">Powered by</span>
+                <a href="https://risav.co.ke" className="text-decoration-none align-middle">
+                    <BrandLogo />
+                </a>
+            </div>
 
         </div>
     );
