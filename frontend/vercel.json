@@ -1,15 +1,15 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://risav-api.onrender.com/api/:path*" },
+    { "source": "/api/(.*)", "destination": "https://risav-api.onrender.com/api/$1" },
     { "source": "/login", "destination": "https://risav-api.onrender.com/login/" },
-    { "source": "/login/:path*", "destination": "https://risav-api.onrender.com/login/:path*" },
+    { "source": "/login/(.*)", "destination": "https://risav-api.onrender.com/login/$1" },
     { "source": "/logout", "destination": "https://risav-api.onrender.com/logout/" },
-    { "source": "/logout/:path*", "destination": "https://risav-api.onrender.com/logout/:path*" },
+    { "source": "/logout/(.*)", "destination": "https://risav-api.onrender.com/logout/$1" },
     { "source": "/signup", "destination": "https://risav-api.onrender.com/signup/" },
-    { "source": "/signup/:path*", "destination": "https://risav-api.onrender.com/signup/:path*" },
+    { "source": "/signup/(.*)", "destination": "https://risav-api.onrender.com/signup/$1" },
     { "source": "/admin", "destination": "https://risav-api.onrender.com/admin/" },
-    { "source": "/admin/:path*", "destination": "https://risav-api.onrender.com/admin/:path*" },
-    { "source": "/static/:path*", "destination": "https://risav-api.onrender.com/static/:path*" },
+    { "source": "/admin/(.*)", "destination": "https://risav-api.onrender.com/admin/$1" },
+    { "source": "/static/(.*)", "destination": "https://risav-api.onrender.com/static/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
