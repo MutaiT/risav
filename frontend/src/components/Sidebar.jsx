@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import BrandLogo from './BrandLogo';
 
-function Sidebar({ business, role, page, onLogout }) {
+function Sidebar({ business, role, page, open = false, onClose, onLogout }) {
 
     const [copied, setCopied] = useState(false);
 
@@ -17,12 +17,22 @@ function Sidebar({ business, role, page, onLogout }) {
     };
 
     return (
-        <div className="sidebar">
+        <div className={`sidebar ${open ? 'sidebar-open' : ''}`}>
 
-            <div className="sidebar-brand">
+            <div className="sidebar-brand d-flex align-items-center justify-content-between">
                 <a href="/dashboard" className="text-decoration-none">
                     <BrandLogo light />
                 </a>
+                {onClose && (
+                    <button
+                        type="button"
+                        className="mobile-close-btn d-md-none"
+                        aria-label="Close menu"
+                        onClick={onClose}
+                    >
+                        <i className="bi bi-x-lg"></i>
+                    </button>
+                )}
             </div>
 
             <div className="sidebar-business">
