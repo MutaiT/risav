@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { apiGet } from '../api';
-import { isoDay, shortDate } from '../format';
+import { isoDay } from '../format';
 
 const DAYS_AHEAD = 14;
 
@@ -33,20 +33,22 @@ function SlotPicker({ slug, service, staffChoice, onSelect }) {
 
     return (
         <div>
-            <h2 className="h6 step-title">Pick a day and time</h2>
+            <h2 className="step-title">Pick a day and time</h2>
+            <p className="step-sub">Only times that are really free are shown.</p>
 
-            {/* Day chips scroll sideways on a phone */}
-            <div className="day-strip mb-3">
+            <div className="day-strip mb-4">
                 {days.map((day) => {
                     const value = isoDay(day);
                     return (
                         <button
                             key={value}
                             type="button"
-                            className={`btn day-chip ${value === selectedDay ? 'active' : ''}`}
+                            className={`day-chip ${value === selectedDay ? 'active' : ''}`}
                             onClick={() => setSelectedDay(value)}
                         >
-                            {shortDate(day)}
+                            <span className="day-chip-weekday">{day.toLocaleDateString('en-KE', { weekday: 'short' })}</span>
+                            <span className="day-chip-date">{day.getDate()}</span>
+                            <span className="day-chip-month">{day.toLocaleDateString('en-KE', { month: 'short' })}</span>
                         </button>
                     );
                 })}
@@ -61,10 +63,10 @@ function SlotPicker({ slug, service, staffChoice, onSelect }) {
             {current?.error && <div className="alert alert-danger">{current.error}</div>}
 
             {current?.slots && current.slots.length === 0 && (
-                <p className="text-muted py-3">
-                    <i className="bi bi-calendar-x me-2"></i>
+                <div className="text-center text-muted py-4 border rounded-4">
+                    <i className="bi bi-calendar-x fs-3 d-block mb-2"></i>
                     No free times on this day. Try another day.
-                </p>
+                </div>
             )}
 
             {current?.slots && current.slots.length > 0 && (
@@ -73,7 +75,7 @@ function SlotPicker({ slug, service, staffChoice, onSelect }) {
                         <button
                             key={slot.start}
                             type="button"
-                            className="btn btn-outline-brand"
+                            className="slot-btn"
                             onClick={() => onSelect(slot)}
                         >
                             {slot.time}

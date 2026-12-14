@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import BrandLogo from './BrandLogo';
 
-function Sidebar({ business, page, onLogout }) {
+function Sidebar({ business, role, page, onLogout }) {
 
     const [copied, setCopied] = useState(false);
 
@@ -20,8 +20,17 @@ function Sidebar({ business, page, onLogout }) {
         <div className="sidebar">
 
             <div className="sidebar-brand">
-                <BrandLogo light />
-                <small title={business.name}>{business.name}</small>
+                <a href="/dashboard" className="text-decoration-none">
+                    <BrandLogo light />
+                </a>
+            </div>
+
+            <div className="sidebar-business">
+                <span className="sidebar-business-avatar">{business.name.charAt(0)}</span>
+                <div className="min-w-0">
+                    <div className="sidebar-business-name" title={business.name}>{business.name}</div>
+                    <div className="sidebar-business-role">{role}</div>
+                </div>
             </div>
 
             <div className="sidebar-section-label">Manage</div>

@@ -1,27 +1,151 @@
-:root { --brand: #dc2626; --brand-dark: #b91c1c; --brand-soft: #fef2f2; }
+:root {
+    --ink: #0a0a0a;
+    --ink-2: #151515;
+    --brand: #e11d2a;
+    --brand-dark: #c0141f;
+    --brand-soft: #fff1f1;
+    --brand-glow: rgba(225, 29, 42, 0.35);
+    --paper: #fafaf9;
+    --line: #ebe9e6;
+    --muted: #6b6b70;
+    --bs-body-font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bs-body-color: var(--ink);
+    --bs-body-bg: var(--paper);
+}
 
-body { background-color: #f8f7f6 !important; }
+body {
+    background-color: var(--paper) !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.025em;
+}
+
 a { color: var(--brand); }
 a:hover { color: var(--brand-dark); }
-.card { border: 1px solid #e7e5e4; box-shadow: 0 4px 20px rgba(17, 17, 17, .05); border-radius: 1rem; }
-.form-control:focus { border-color: #111111; box-shadow: 0 0 0 0.2rem rgba(17, 17, 17, 0.12); }
 code { word-break: break-all; }
 
 .text-brand { color: var(--brand) !important; }
 .bg-brand-soft { background: var(--brand-soft); }
 
+.btn { font-weight: 600; border-radius: 10px; }
+.btn-lg { border-radius: 12px; padding: 0.8rem 1.5rem; font-size: 1rem; }
 
-.risav-wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; line-height: 1; }
-.risav-mark { flex-shrink: 0; }
-.risav-name { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.04em; color: #111111; line-height: 1; }
-.risav-i { position: relative; display: inline-block; }
-.risav-i::before { content: ''; position: absolute; width: 0.24em; height: 0.24em; border-radius: 50%; background: #ef232a; left: 50%; top: 0.03em; transform: translateX(-50%); }
 .btn-brand {
     --bs-btn-color: #fff; --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--brand);
     --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--brand-dark); --bs-btn-hover-border-color: var(--brand-dark);
     --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--brand-dark); --bs-btn-active-border-color: var(--brand-dark);
+    box-shadow: 0 6px 18px rgba(225, 29, 42, 0.22);
 }
 
+.card {
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 30px rgba(10, 10, 10, 0.06);
+    border-radius: 20px;
+}
+
+.form-label { font-size: 14px; font-weight: 600; }
+.form-control {
+    border-color: var(--line);
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+}
+.form-control:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 4px rgba(10, 10, 10, 0.08);
+}
+
+.risav-wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; line-height: 1; }
+.risav-mark { flex-shrink: 0; }
+.risav-name { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 1.65rem; font-weight: 800; letter-spacing: -0.045em; color: var(--ink); line-height: 1; }
+.risav-wordmark-light .risav-name { color: #ffffff; }
+.risav-i { position: relative; display: inline-block; }
+.risav-i::before { content: ''; position: absolute; width: 0.24em; height: 0.24em; border-radius: 50%; background: #ef232a; left: 50%; top: 0.03em; transform: translateX(-50%); }
+
+.nav-dark { background: var(--ink); border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.nav-dark .nav-link { color: rgba(255, 255, 255, 0.78); font-weight: 600; }
+.nav-dark .nav-link:hover { color: #fff; }
+
+.auth-split {
+    min-height: calc(100vh - 68px);
+}
+
+.auth-brand-panel {
+    position: relative;
+    background: var(--ink);
+    color: #fff;
+    overflow: hidden;
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.auth-brand-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 30% 30%, #000 20%, transparent 75%);
+    pointer-events: none;
+}
+
+.auth-brand-panel::after {
+    content: '';
+    position: absolute;
+    width: 560px;
+    height: 560px;
+    right: -200px;
+    bottom: -220px;
+    background: radial-gradient(circle, var(--brand-glow) 0%, transparent 65%);
+    pointer-events: none;
+}
+
+.auth-brand-panel > * { position: relative; z-index: 1; }
+
+.auth-headline {
+    font-size: clamp(2rem, 3.2vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+}
+
+.auth-muted { color: #a3a3a3; }
+
+.auth-point {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.auth-point i { color: #ff4d57; }
+
+.auth-card {
+    max-width: 440px;
+    width: 100%;
+    padding: 40px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: 0 8px 30px rgba(10, 10, 10, 0.06);
+}
+
+.auth-card-wide { max-width: 500px; }
+
+.eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brand);
+}
 
 .hero { background: linear-gradient(180deg, #fff 0%, var(--brand-soft) 100%); }
 .icon-tile {
@@ -32,11 +156,10 @@ code { word-break: break-all; }
     width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
     background: var(--brand); color: #fff; font-weight: 700;
 }
-
 .phone {
-    max-width: 300px; margin: 0 auto; border: 10px solid #111111; border-radius: 2rem; background: #fff;
-    box-shadow: 0 20px 40px rgba(17, 17, 17, .18); overflow: hidden;
+    max-width: 300px; margin: 0 auto; border: 10px solid var(--ink); border-radius: 2rem; background: #fff;
+    box-shadow: 0 20px 40px rgba(10, 10, 10, .18); overflow: hidden;
 }
-.phone-bar { height: 22px; background: #111111; }
-.phone .total { border-top: 1px dashed #e4e4e7; }
-.who-chip { background: #fff; border: 1px solid #e4e4e7; border-radius: 2rem; padding: .35rem .9rem; font-size: .9rem; }
+.phone-bar { height: 22px; background: var(--ink); }
+.phone .total { border-top: 1px dashed var(--line); }
+.who-chip { background: #fff; border: 1px solid var(--line); border-radius: 2rem; padding: .35rem .9rem; font-size: .9rem; }

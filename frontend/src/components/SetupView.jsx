@@ -83,7 +83,8 @@ function SetupView({ me }) {
         <>
             <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
                 <div>
-                    <h3 className="fw-bold mb-1">Services &amp; hours</h3>
+                    <span className="eyebrow eyebrow-brand">Configuration</span>
+                    <h1 className="page-title mt-1 mb-1">Services &amp; hours</h1>
                     <p className="text-muted mb-0">Manage what customers can book, who does it, and your deposit rules.</p>
                 </div>
 

@@ -39,12 +39,14 @@ function DetailsForm({ slug, business, service, slot, staffName, onBooked, onSlo
     return (
         <form onSubmit={handleSubmit}>
 
-            <h2 className="h6 step-title">Your details</h2>
+            <h2 className="step-title">Your details</h2>
+            <p className="step-sub">We'll send an M-Pesa prompt to your phone to confirm the slot.</p>
 
             <div className="mb-3">
                 <label htmlFor="name" className="form-label">Full name</label>
                 <input id="name" name="name" className="form-control" required
-                       autoComplete="name" value={formData.name} onChange={handleChange} />
+                       placeholder="e.g. Wanjiku Kamau" autoComplete="name"
+                       value={formData.name} onChange={handleChange} />
             </div>
 
             <div className="mb-3">
@@ -52,36 +54,34 @@ function DetailsForm({ slug, business, service, slot, staffName, onBooked, onSlo
                 <input id="phone" name="phone" type="tel" className="form-control" required
                        placeholder="0712 345 678" autoComplete="tel"
                        value={formData.phone} onChange={handleChange} />
-                <div className="form-text">We'll send the M-Pesa prompt to this number.</div>
+                <div className="form-text">Safaricom numbers get an instant prompt; Airtel &amp; Telkom get Paybill details.</div>
             </div>
 
             <div className="mb-4">
                 <label htmlFor="email" className="form-label">
-                    Email <span className="text-muted">(optional)</span>
+                    Email <span className="text-muted fw-normal">(optional)</span>
                 </label>
                 <input id="email" name="email" type="email" className="form-control"
-                       autoComplete="email" value={formData.email} onChange={handleChange} />
+                       placeholder="you@example.com" autoComplete="email"
+                       value={formData.email} onChange={handleChange} />
             </div>
 
-            {/* What they're paying now and later */}
-            <div className="card summary-card mb-3">
-                <div className="card-body">
-                    <div className="d-flex justify-content-between">
-                        <span>{service.name} with {staffName}</span>
-                        <span>{kes(service.price)}</span>
-                    </div>
-                    <div className="d-flex justify-content-between fw-semibold mt-2">
-                        <span>Deposit to pay now</span>
-                        <span className="text-brand">{kes(service.deposit)}</span>
-                    </div>
-                    <div className="d-flex justify-content-between small text-muted">
-                        <span>Pay at the appointment</span>
-                        <span>{kes(service.price - service.deposit)}</span>
-                    </div>
+            <div className="pay-total mb-3">
+                <div className="d-flex justify-content-between align-items-baseline">
+                    <span className="small" style={{ color: '#a3a3a3' }}>Deposit due now</span>
+                    <span className="pay-total-amount">{kes(service.deposit)}</span>
+                </div>
+                <div className="d-flex justify-content-between small mt-2 pt-2" style={{ borderTop: '1px solid rgba(255,255,255,0.1)', color: '#a3a3a3' }}>
+                    <span>{service.name} with {staffName}</span>
+                    <span>Total {kes(service.price)}</span>
+                </div>
+                <div className="d-flex justify-content-between small mt-1" style={{ color: '#a3a3a3' }}>
+                    <span>Pay at the appointment</span>
+                    <span className="text-white fw-semibold">{kes(service.price - service.deposit)}</span>
                 </div>
             </div>
 
-            <p className="small text-muted">
+            <p className="small text-muted mb-4">
                 <i className="bi bi-info-circle me-1"></i>
                 Cancel for free up to {policy.cancel_window_hours} hours before and your deposit
                 becomes credit for next time. Later than that: {policy.late_cancel_rule.toLowerCase()}.
@@ -102,8 +102,8 @@ function DetailsForm({ slug, business, service, slot, staffName, onBooked, onSlo
             <div className="d-grid">
                 <button type="submit" className="btn btn-brand btn-lg" disabled={sending}>
                     {sending
-                        ? <><span className="spinner-border spinner-border-sm me-2"></span>Booking…</>
-                        : <>Pay {kes(service.deposit)} deposit with M-Pesa</>}
+                        ? <><span className="spinner-border spinner-border-sm me-2"></span>Sending M-Pesa prompt…</>
+                        : <>Pay {kes(service.deposit)} deposit with M-Pesa<i className="bi bi-arrow-right ms-2"></i></>}
                 </button>
             </div>
 

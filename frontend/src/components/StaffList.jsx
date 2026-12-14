@@ -2,32 +2,28 @@ function StaffList({ staff, onSelect }) {
 
     return (
         <div>
-            <h2 className="h6 step-title">Who would you like?</h2>
+            <h2 className="step-title">Who would you like?</h2>
+            <p className="step-sub">Pick a person, or let us find whoever is free.</p>
 
-            <div className="list-group">
-
-                <button
-                    type="button"
-                    className="list-group-item list-group-item-action py-3"
-                    onClick={() => onSelect('any')}
-                >
-                    <i className="bi bi-people me-2 text-brand"></i>
-                    Anyone available
-                    <small className="d-block text-muted ms-4">Shows the most free times</small>
+            <div className="d-grid gap-2">
+                <button type="button" className="booking-option" onClick={() => onSelect('any')}>
+                    <span className="booking-option-avatar booking-option-avatar-ink">
+                        <i className="bi bi-stars"></i>
+                    </span>
+                    <span className="flex-grow-1">
+                        <span className="fw-bold d-block">Anyone available</span>
+                        <small className="text-muted">Shows the most free times</small>
+                    </span>
+                    <span className="booking-option-arrow"><i className="bi bi-arrow-right"></i></span>
                 </button>
 
                 {staff.map((member) => (
-                    <button
-                        key={member.id}
-                        type="button"
-                        className="list-group-item list-group-item-action py-3"
-                        onClick={() => onSelect(member.id)}
-                    >
-                        <i className="bi bi-person me-2 text-brand"></i>
-                        {member.name}
+                    <button key={member.id} type="button" className="booking-option" onClick={() => onSelect(member.id)}>
+                        <span className="booking-option-avatar">{member.name.charAt(0)}</span>
+                        <span className="flex-grow-1 fw-bold">{member.name}</span>
+                        <span className="booking-option-arrow"><i className="bi bi-arrow-right"></i></span>
                     </button>
                 ))}
-
             </div>
         </div>
     );

@@ -52,7 +52,7 @@ function Dashboard({ page }) {
 
 
                 <div className="col-md-3 col-lg-2 p-0">
-                    <Sidebar business={me.business} page={page} onLogout={logout} />
+                    <Sidebar business={me.business} role={me.role} page={page} onLogout={logout} />
                 </div>
 
 

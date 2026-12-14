@@ -1,16 +1,18 @@
-function StatCard({ title, count, icon, color }) {
+function StatCard({ title, count, icon, variant = '' }) {
+
+    const variantClass = variant ? `stat-card-${variant}` : '';
 
     return (
         <div className="col-lg-3 col-6">
-            <div className="card dashboard-card p-3 h-100">
-                <div className="d-flex justify-content-between">
-                    <div>
-                        <small className="text-muted">{title}</small>
-                        <h4 className="fw-bold mt-2 mb-0 text-nowrap">{count}</h4>
+            <div className={`stat-card ${variantClass}`}>
+                <div className="d-flex justify-content-between align-items-start gap-2">
+                    <div className="min-w-0">
+                        <div className="stat-card-label">{title}</div>
+                        <div className="stat-card-value">{count}</div>
                     </div>
-                    <div className={`card-icon bg-${color}-subtle text-${color}`}>
+                    <span className="stat-card-icon">
                         <i className={`bi ${icon}`}></i>
-                    </div>
+                    </span>
                 </div>
             </div>
         </div>

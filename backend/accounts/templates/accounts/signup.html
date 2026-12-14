@@ -1,12 +1,28 @@
 {% extends 'base.html' %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
-<section class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-9 col-lg-6">
-            <div class="card p-4 p-md-5">
-                <h1 class="h3 mb-1">Create your business account</h1>
-                <p class="text-secondary mb-4">Takes a minute. You can add services and hours next.</p>
+<section class="container-fluid p-0">
+    <div class="row g-0 auth-split">
+        <div class="col-lg-5 d-none d-lg-flex auth-brand-panel">
+            <div>
+                <span class="eyebrow">Start free</span>
+                <h2 class="auth-headline mt-3">Clients pay to book. <span class="text-brand">No more no&#8209;shows.</span></h2>
+                <p class="auth-muted mt-3">
+                    Create your account and get your own booking link in under five minutes. Free to start, no card needed.
+                </p>
+            </div>
+            <div class="d-grid gap-3">
+                <div class="auth-point"><i class="bi bi-check-circle-fill"></i>Instant subdomain: yourshop.risav.co.ke</div>
+                <div class="auth-point"><i class="bi bi-check-circle-fill"></i>M-Pesa STK Push deposits on every booking</div>
+                <div class="auth-point"><i class="bi bi-check-circle-fill"></i>Zero double-bookings, solo or full team</div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 d-flex align-items-center justify-content-center p-4 p-md-5">
+            <div class="auth-card auth-card-wide">
+                <span class="eyebrow">Get started</span>
+                <h1 class="h3 fw-bold mt-1 mb-1">Create your business account</h1>
+                <p class="text-secondary small mb-4">Takes a minute. You can add services and hours right after.</p>
 
                 <form method="post" novalidate>
                     {% csrf_token %}
@@ -19,9 +35,12 @@
                             {% if field.name == 'password1' %}<div class="form-text">At least 8 characters, not all numbers.</div>{% endif %}
                         </div>
                     {% endfor %}
-                    <button type="submit" class="btn btn-brand w-100">Create account</button>
+                    <button type="submit" class="btn btn-brand btn-lg w-100 mt-2">Create account</button>
                 </form>
-                <p class="text-center small mt-3 mb-0">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+
+                <p class="text-center small text-secondary mt-4 mb-0">
+                    Already have an account? <a href="{% url 'login' %}" class="fw-semibold text-decoration-none">Log in</a>
+                </p>
             </div>
         </div>
     </div>

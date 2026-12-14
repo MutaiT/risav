@@ -107,85 +107,111 @@ function BookingPage({ slug }) {
     };
 
     const currentIdx = stepIndex(step);
+    const policy = business.policy;
 
     return (
-        <div className="booking-shell py-4 py-md-5">
-
-            <div className="card booking-card">
-                <div className="card-body p-4 p-md-5">
+        <div className="min-vh-100 d-flex flex-column">
+            <header className="bk-cover">
+                <div className="booking-shell">
+                    <div className="d-flex justify-content-between align-items-center mb-4">
+                        <a href="https://risav.co.ke" className="text-decoration-none">
+                            <BrandLogo light small />
+                        </a>
+                        <span className="bk-badge">
+                            <i className="bi bi-shield-check"></i>
+                            M-Pesa verified
+                        </span>
+                    </div>
 
                     <BusinessHeader business={business} />
 
-                    <div className="booking-progress mb-4" aria-label="Booking progress">
-                        {BOOKING_STEPS.map((item, idx) => (
-                            <div
-                                key={item.key}
-                                className={`booking-progress-step ${idx === currentIdx ? 'active' : ''} ${idx < currentIdx ? 'done' : ''}`}
-                            >
-                                <span className="booking-progress-dot">
-                                    {idx < currentIdx ? <i className="bi bi-check2"></i> : idx + 1}
-                                </span>
-                                <span className="booking-progress-label">{item.label}</span>
-                            </div>
-                        ))}
+                    <div className="bk-badges mt-3">
+                        <span className="bk-badge">
+                            <i className="bi bi-lightning-charge-fill"></i>
+                            Instant confirmation
+                        </span>
+                        {policy && (
+                            <span className="bk-badge">
+                                <i className="bi bi-arrow-repeat"></i>
+                                Free cancel {policy.cancel_window_hours}h before
+                            </span>
+                        )}
                     </div>
-
-                    {step !== 'pay' && (
-                        <StepSummary
-                            service={service}
-                            staffLabel={
-                                slot ? staffName(slot.staff)
-                                    : staffChoice === 'any' ? 'Anyone available' : staffName(staffChoice)
-                            }
-                            showStaff={staffForService.length > 1 && step !== 'staff'}
-                            slot={slot}
-                            onChange={setStep}
-                        />
-                    )}
-
-                    {step === 'service' && (
-                        <ServiceList services={business.services} onSelect={handleServiceSelect} />
-                    )}
-
-                    {step === 'staff' && (
-                        <StaffList staff={staffForService} onSelect={handleStaffSelect} />
-                    )}
-
-                    {step === 'time' && (
-                        <SlotPicker
-                            slug={slug}
-                            service={service}
-                            staffChoice={staffChoice}
-                            onSelect={handleSlotSelect}
-                        />
-                    )}
-
-                    {step === 'details' && (
-                        <DetailsForm
-                            slug={slug}
-                            business={business}
-                            service={service}
-                            slot={slot}
-                            staffName={staffName(slot.staff)}
-                            onBooked={handleBooked}
-                            onSlotTaken={() => setStep('time')}
-                        />
-                    )}
-
-                    {step === 'pay' && (
-                        <PaymentStatus initialBooking={booking} onStartOver={startOver} />
-                    )}
-
                 </div>
-            </div>
+            </header>
 
-            <div className="text-center mt-4 booking-powered">
-                <span className="small text-muted me-2">Powered by</span>
-                <a href="https://risav.co.ke" className="text-decoration-none align-middle">
-                    <BrandLogo />
-                </a>
-            </div>
+            <main className="booking-shell flex-grow-1 pb-5 w-100">
+                <div className="card booking-card">
+                    <div className="card-body p-4 p-md-5">
 
+                        <div className="booking-progress mb-4" aria-label="Booking progress">
+                            {BOOKING_STEPS.map((item, idx) => (
+                                <div
+                                    key={item.key}
+                                    className={`booking-progress-step ${idx === currentIdx ? 'active' : ''} ${idx < currentIdx ? 'done' : ''}`}
+                                >
+                                    <div className="booking-progress-bar"></div>
+                                    <span>{idx + 1}. {item.label}</span>
+                                </div>
+                            ))}
+                        </div>
+
+                        {step !== 'pay' && (
+                            <StepSummary
+                                service={service}
+                                staffLabel={
+                                    slot ? staffName(slot.staff)
+                                        : staffChoice === 'any' ? 'Anyone available' : staffName(staffChoice)
+                                }
+                                showStaff={staffForService.length > 1 && step !== 'staff'}
+                                slot={slot}
+                                onChange={setStep}
+                            />
+                        )}
+
+                        {step === 'service' && (
+                            <ServiceList services={business.services} onSelect={handleServiceSelect} />
+                        )}
+
+                        {step === 'staff' && (
+                            <StaffList staff={staffForService} onSelect={handleStaffSelect} />
+                        )}
+
+                        {step === 'time' && (
+                            <SlotPicker
+                                slug={slug}
+                                service={service}
+                                staffChoice={staffChoice}
+                                onSelect={handleSlotSelect}
+                            />
+                        )}
+
+                        {step === 'details' && (
+                            <DetailsForm
+                                slug={slug}
+                                business={business}
+                                service={service}
+                                slot={slot}
+                                staffName={staffName(slot.staff)}
+                                onBooked={handleBooked}
+                                onSlotTaken={() => setStep('time')}
+                            />
+                        )}
+
+                        {step === 'pay' && (
+                            <PaymentStatus initialBooking={booking} onStartOver={startOver} />
+                        )}
+
+                    </div>
+                </div>
+
+                <div className="text-center mt-4 booking-powered">
+                    <span className="small me-2">Powered by</span>
+                    <a href="https://risav.co.ke" className="text-decoration-none align-middle">
+                        <BrandLogo small cutout="#fafaf9" />
+                    </a>
+                </div>
+            </main>
         </div>
     );
 }

@@ -1,24 +1,20 @@
-function BrandLogo({ light = false, showTagline = false }) {
-    const fg = light ? '#ffffff' : '#111111';
-    const cutout = light ? '#111111' : '#ffffff';
+function BrandLogo({ light = false, showTagline = false, small = false, cutout }) {
+    const fg = light ? '#ffffff' : '#0a0a0a';
+    const hole = cutout || (light ? '#0a0a0a' : '#ffffff');
     const red = '#ef232a';
 
     return (
-        <span className={`risav-wordmark ${light ? 'risav-wordmark-light' : ''}`}>
+        <span className={`risav-wordmark ${light ? 'risav-wordmark-light' : ''} ${small ? 'risav-sm' : ''}`}>
             <svg className="risav-mark" width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
 
                 <path
                     d="M14 14C14 9.58 17.58 6 22 6H42C51.94 6 58 12.6 58 22.5C58 30.8 53.2 36.8 45.2 38.7L55.5 56H42.2L33.5 40.5H25V56H14V14Z"
                     fill={fg}
                 />
-                {/* Top calendar binding rings */}
-                <rect x="20" y="1" width="6" height="12" rx="3" fill={fg} stroke={cutout} strokeWidth="2.2" />
-                <rect x="37" y="1" width="6" height="12" rx="3" fill={fg} stroke={cutout} strokeWidth="2.2" />
+                <rect x="20" y="1" width="6" height="12" rx="3" fill={fg} stroke={hole} strokeWidth="2.2" />
+                <rect x="37" y="1" width="6" height="12" rx="3" fill={fg} stroke={hole} strokeWidth="2.2" />
+                <rect x="19" y="15" width="30" height="19" rx="5" fill={hole} />
 
-
-                <rect x="19" y="15" width="30" height="19" rx="5" fill={cutout} />
-
-                {/* Calendar day grid (3x2) */}
                 <rect x="22" y="19" width="3.5" height="3.5" rx="0.8" fill={fg} />
                 <rect x="27" y="19" width="3.5" height="3.5" rx="0.8" fill={fg} />
                 <rect x="32" y="19" width="3.5" height="3.5" rx="0.8" fill={fg} />
@@ -26,7 +22,6 @@ function BrandLogo({ light = false, showTagline = false }) {
                 <rect x="27" y="24.5" width="3.5" height="3.5" rx="0.8" fill={fg} />
                 <rect x="32" y="24.5" width="3.5" height="3.5" rx="0.8" fill={fg} />
 
-                {/* Red clock inside the calendar */}
                 <circle cx="42.5" cy="24.5" r="5.5" stroke={red} strokeWidth="2.2" />
                 <path d="M42.5 21.5V24.5L44.6 25.8" stroke={red} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 

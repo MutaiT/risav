@@ -76,12 +76,11 @@ function BookingsView({ me }) {
                 </div>
             )}
 
-            {/* STATISTICS */}
             <div className="row g-3 mb-4">
-                <StatCard title="Bookings" count={active.length} icon="bi-calendar-check" color="primary" />
-                <StatCard title="Deposits paid" count={kes(depositsPaid)} icon="bi-phone" color="success" />
-                <StatCard title="Still to collect" count={kes(toCollect)} icon="bi-cash-coin" color="warning" />
-                <StatCard title="No-shows" count={noShows} icon="bi-person-x" color="danger" />
+                <StatCard title="Bookings" count={active.length} icon="bi-calendar-check" />
+                <StatCard title="Deposits paid" count={kes(depositsPaid)} icon="bi-phone" variant="dark" />
+                <StatCard title="Still to collect" count={kes(toCollect)} icon="bi-cash-coin" />
+                <StatCard title="No-shows" count={noShows} icon="bi-person-x" variant={noShows > 0 ? 'alert' : ''} />
             </div>
 
             {/* BOOKINGS */}

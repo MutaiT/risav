@@ -64,10 +64,10 @@ function PaymentStatus({ initialBooking, onStartOver }) {
     return (
         <div>
 
-            <div className="d-flex justify-content-between align-items-baseline mb-3">
-                <h2 className="h6 step-title mb-0">Pay your deposit</h2>
-                <span className="badge text-bg-light fs-6" title="Time left on your hold">
-                    <i className="bi bi-stopwatch me-1"></i>{countdown}
+            <div className="d-flex justify-content-between align-items-center mb-3">
+                <h2 className="step-title mb-0">Pay your deposit</h2>
+                <span className="pay-timer" title="Time left on your hold">
+                    <i className="bi bi-stopwatch"></i>{countdown}
                 </span>
             </div>
 
@@ -78,20 +78,18 @@ function PaymentStatus({ initialBooking, onStartOver }) {
                 </div>
             )}
 
-
             {payment?.status === 'pending' && (
-                <div className="card summary-card text-center mb-3">
-                    <div className="card-body py-4">
-                        <div className="spinner-border text-brand mb-3" role="status"></div>
-                        <h3 className="h5">Check your phone</h3>
-                        <p className="mb-0 text-muted">
-                            Enter your M-Pesa PIN to pay {kes(booking.due_now)} to {booking.business}.
-                        </p>
+                <div className="pay-pending mb-3">
+                    <div className="pay-pulse">
+                        <i className="bi bi-phone-vibrate"></i>
                     </div>
+                    <h3 className="h5 fw-bold mb-1">Check your phone</h3>
+                    <p className="small mb-0" style={{ color: '#a3a3a3' }}>
+                        Enter your M-Pesa PIN to pay <strong className="text-white">{kes(booking.due_now)}</strong> to {booking.business}.
+                    </p>
                 </div>
             )}
 
-            {/* Prompt failed or was cancelled: let them try again */}
             {payment?.status === 'failed' && (
                 <>
                     <div className="alert alert-warning">
@@ -102,7 +100,6 @@ function PaymentStatus({ initialBooking, onStartOver }) {
                 </>
             )}
 
-            {/* No prompt at all: an Airtel or Telkom number */}
             {!payment && (
                 <div className="alert alert-info">
                     <i className="bi bi-phone me-2"></i>
@@ -128,7 +125,6 @@ function RetryForm({ booking, onSent }) {
     const [error, setError] = useState('');
     const [sending, setSending] = useState(false);
 
-    // No payment yet means the first number couldn't get a prompt (Airtel or Telkom)
     const sameNumberWorks = Boolean(booking.payment);
 
     const handleSubmit = async (e) => {
@@ -167,28 +163,34 @@ function RetryForm({ booking, onSent }) {
 function Confirmed({ booking }) {
 
     return (
-        <div className="text-center py-3">
+        <div className="text-center py-2">
             <div className="success-mark mx-auto mb-3">
                 <i className="bi bi-check-lg"></i>
             </div>
-            <h2 className="h4 fw-bold">You're booked!</h2>
-            <p className="text-muted">
+            <h2 className="h4 fw-bold mb-1">You're booked!</h2>
+            <p className="text-muted mb-4">
                 {booking.due_now === 0 && booking.credit_applied > 0
                     ? 'Your credit covered the deposit, so there was nothing to pay. See you soon.'
                     : 'Deposit received. See you soon.'}
             </p>
 
-            <div className="card summary-card text-start mt-4">
-                <div className="card-body">
-                    <Row label="Booking code" value={<strong>{booking.code}</strong>} />
-                    <Row label="Service" value={booking.service} />
+            <div className="ticket">
+                <div className="ticket-head d-flex justify-content-between align-items-center">
+                    <div>
+                        <div className="eyebrow" style={{ color: '#a3a3a3', fontSize: 10 }}>Booking code</div>
+                        <div className="ticket-code">{booking.code}</div>
+                    </div>
+                    <span className="badge rounded-pill bg-success-subtle text-success px-3 py-2">Confirmed</span>
+                </div>
+                <div className="ticket-body">
+                    <Row label="Service" value={<strong>{booking.service}</strong>} />
                     <Row label="With" value={booking.staff} />
                     <Row label="When" value={longDateTime(booking.start)} />
                     <Row label="Deposit paid" value={kes(booking.deposit)} />
                     {booking.credit_applied > 0 && (
-                        <Row label="Of which from your credit" value={kes(booking.credit_applied)} />
+                        <Row label="From your credit" value={kes(booking.credit_applied)} />
                     )}
-                    <Row label="Pay at the appointment" value={<strong>{kes(booking.balance_due)}</strong>} />
+                    <Row label="Pay at the appointment" value={<strong className="text-brand">{kes(booking.balance_due)}</strong>} />
                 </div>
             </div>
         </div>
@@ -198,7 +200,7 @@ function Confirmed({ booking }) {
 function Row({ label, value }) {
 
     return (
-        <div className="d-flex justify-content-between py-1 border-bottom">
+        <div className="ticket-row">
             <span className="text-muted">{label}</span>
             <span>{value}</span>
         </div>
